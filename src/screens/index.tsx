@@ -11,11 +11,12 @@ import { Cats,Detect,Permission,Register,Scan,Source,Welcome } from "./onboardin
 import { Privacy,Profile,Settings } from "./settings";
 import { BankSms } from "./bank-sms";
 import { Budget } from "./budget";
+import { Debts } from "./debts";
 import { Detail,Rules,Txns } from "./transactions";
 
 const SCREENS: Record<ScreenName, ComponentType<{ v: V }>> = {
   welcome: Welcome, register: Register, permission: Permission, detect: Detect, source: Source, "src-new": SrcNew, scan: Scan, cats: Cats,
-  home: Home, budget: Budget, txns: Txns, stack: Stack, detail: Detail, insights: Insights, flow: Flow, leaks: Leaks, baseline: Baseline, add: Add, rules: Rules,
+  home: Home, budget: Budget, txns: Txns, stack: Stack, detail: Detail, insights: Insights, debts: Debts, flow: Flow, leaks: Leaks, baseline: Baseline, add: Add, rules: Rules,
   accounts: Accounts, "source-detail": SourceDetail, goals: Goals, "goal-new": GoalNew, settings: Settings, "bank-sms": BankSms, profile: Profile, privacy: Privacy,
 };
 

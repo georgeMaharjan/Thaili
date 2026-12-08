@@ -1,16 +1,17 @@
-import { SI } from "../application/config";
+import { SI, categoryColor, categoryIcon } from "../application/config";
 import type { AppController } from "../application/controller";
 import type { DatedTransaction } from "../domain/models";
 import { monthKey } from "../lib/bs";
 import { rs } from "../lib/format";
 import { spendingPatterns } from "../lib/transactions";
+import { primaryOf } from "../domain/models";
 import type { SharedContext } from "./shared-context";
 
 export function insightContext(app: Pick<AppController, "go">, context: Pick<SharedContext, "s" | "MONTH_KEY" | "DAY_OF_MONTH" | "MONTH_EN" | "MONTH_NP" | "PREV_MONTH_EN" | "wdShort" | "np" | "spendCatsEver" | "inMonth" | "isEss">) {
   const { s, MONTH_KEY, DAY_OF_MONTH, MONTH_EN, MONTH_NP, PREV_MONTH_EN, wdShort, np, spendCatsEver: allCats, inMonth, isEss } = context;
-  const inWin = (t: DatedTransaction) => s.range === "Daily" ? t.off === 0 : s.range === "Weekly" ? t.off < 7 : inMonth(t);
+  const inWin = (t: DatedTransaction) => s.range === "Daily" ? t.off === 0 : s.range === "Weekly" ? t.off >= 0 && t.off < 7 : inMonth(t) && t.bs.d <= DAY_OF_MONTH;
   const inPrev = (t: DatedTransaction) => s.range === "Daily" ? t.off === 1 : s.range === "Weekly" ? t.off >= 7 && t.off < 14 : monthKey(t.bs) === MONTH_KEY - 1 && t.bs.d <= DAY_OF_MONTH;
-  const debitSum = (pred: (t: DatedTransaction) => boolean) => s.tx.filter(t => t.dir === "debit" && pred(t)).reduce((a, t) => a + t.amt, 0);
+  const debitSum = (pred: (t: DatedTransaction) => boolean) => s.tx.filter(t => primaryOf(t) === "Expense" && t.dir === "debit" && pred(t)).reduce((a, t) => a + t.amt, 0);
   const currentCategories = new Map<string, { amount: number; count: number }>();
   const previousCategories = new Map<string, { amount: number; count: number }>();
   const addCategoryTotal = (totals: Map<string, { amount: number; count: number }>, t: DatedTransaction) => {
@@ -21,7 +22,7 @@ export function insightContext(app: Pick<AppController, "go">, context: Pick<Sha
     totals.set(t.cat, total);
   };
   s.tx.forEach(t => {
-    if (t.dir !== "debit") return;
+    if (primaryOf(t) !== "Expense" || t.dir !== "debit") return;
     if (inWin(t)) addCategoryTotal(currentCategories, t);
     if (inPrev(t)) addCategoryTotal(previousCategories, t);
   });
@@ -31,9 +32,9 @@ export function insightContext(app: Pick<AppController, "go">, context: Pick<Sha
   const essOut = allCats.filter(c => isEss(c.key)).reduce((a, c) => a + catIn(c.key), 0);
   const leakOut = leakCats.reduce((a, x) => a + x.amt, 0);
   const periodOut = debitSum(inWin);
-  const leakTx = s.tx.filter(t => t.dir === "debit" && t.cat && !isEss(t.cat) && inWin(t));
+  const leakTx = s.tx.filter(t => primaryOf(t) === "Expense" && t.dir === "debit" && t.cat && !isEss(t.cat) && inWin(t));
   const leakCut = Math.round(leakOut / 3 * 100) / 100;
-  const periodIn = s.tx.filter(t => t.dir === "credit" && inWin(t)).reduce((a, t) => a + t.amt, 0);
+  const periodIn = s.tx.filter(t => primaryOf(t) === "Income" && t.dir === "credit" && inWin(t)).reduce((a, t) => a + t.amt, 0);
   const prevTotal = debitSum(inPrev);
   const net = periodIn - periodOut;
   const prevName = { Daily: "Yest.", Weekly: "Last wk", Monthly: PREV_MONTH_EN }[s.range];
@@ -50,10 +51,10 @@ export function insightContext(app: Pick<AppController, "go">, context: Pick<Sha
   const txRange = { Daily: "today", Weekly: "week", Monthly: "month" }[s.range];
   const catRows = allCats.map(c => {
     const amount = catIn(c.key), count = currentCategories.get(c.key)?.count || 0;
-    return { key: c.key, label: c.label, amount, count, color: isEss(c.key) ? "var(--navy)" : "var(--warn)" };
+    return { key: c.key, label: c.label, amount, count, color: categoryColor(c), icon: categoryIcon(c) };
   }).filter(c => c.count).sort((a, b) => b.count - a.count || b.amount - a.amount).map(c => ({
-    label: c.label, amount: rs(c.amount), count: c.count + (c.count === 1 ? " transaction" : " transactions"), color: c.color,
-      tap: () => app.go("txns", { txCategories: [c.key], txSources: [], txSpending: "all", txFilter: "all", txQuery: "", txRange })
+    key: c.key, label: c.label, amount: rs(c.amount), count: c.count + (c.count === 1 ? " transaction" : " transactions"), color: c.color, icon: c.icon,
+      tap: () => app.go("txns", { txCategories: [c.key], txSources: [], txSpending: "all", txQuery: "", txRange })
   }));
   const prevWord = { Daily: np ? "हिजो" : "yesterday", Weekly: np ? "गत हप्ता" : "last week", Monthly: "the same days in " + PREV_MONTH_EN }[s.range];
   const vsSentence = (now: number, was: number) => {

@@ -2,6 +2,7 @@ import { kfmt } from "../../application/config";
 import type { AppController } from "../../application/controller";
 import { balHero, balRs, fmt, fmtTyped, rs, signed, whole } from "../../lib/format";
 import { captureNotifications } from "../../lib/notifications";
+import { debtRecords } from "../../lib/transactions";
 import type { ViewContext } from "../context";
 export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "back" | "flash">, context: Pick<ViewContext, "s" | "DAY_OF_MONTH" | "MONTH_EN" | "bsDay" | "wdShort" | "income" | "spent" | "freeToSpend" | "T" | "np" | "inMonth" | "cats" | "chip" | "keypad" | "isEss" | "txCard" | "dayMeta" | "inWin" | "debitSum" | "leakCats" | "essOut" | "leakOut" | "periodOut" | "leakTx" | "leakCut" | "periodIn" | "prevTotal" | "net" | "prevLeak" | "pctDelta" | "leakShare" | "unfiled" | "optionalPatterns" | "deltaChip" | "catRows" | "vsSentence" | "perDiv" | "perName" | "fit" | "savingsSources" | "savingsPot" | "floorShort" | "surplus" | "essCats" | "essMonthly" | "baseFor" | "baseDraft" | "kept" | "openBaseline">) {
   const { s, DAY_OF_MONTH, MONTH_EN, bsDay, wdShort, income, spent, freeToSpend, T, np, inMonth, cats, chip, keypad, isEss, txCard, dayMeta, inWin, debitSum, leakCats, essOut, leakOut, periodOut, leakTx, leakCut, periodIn, prevTotal, net, prevLeak, pctDelta, leakShare, unfiled, optionalPatterns, deltaChip, catRows, vsSentence, perDiv, perName, fit, savingsSources, savingsPot, floorShort, surplus, essCats, essMonthly, baseFor, baseDraft, kept, openBaseline } = context;
@@ -10,13 +11,42 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
   const budgetOverspent = Math.max(0, periodOut - budgetForPeriod);
   const budgetOver = budgetOverspent > 0;
   return {
+    debtRecords: debtRecords(s.tx).map(d => ({
+      id: d.id, kind: d.kind, party: d.party, principal: rs(d.principal), paid: rs(d.paid), remaining: rs(d.remaining),
+      progress: Math.min(100, Math.round(d.paid / Math.max(d.principal, 1) * 100)) + "%",
+      open: d.remaining > 0,
+      status: d.remaining === 0 ? (np ? "चुक्ता" : "Settled") : (np ? "बाँकी" : "Open"),
+      oweLabel: d.kind === "Loan" ? (np ? "तपाईंले तिर्नुपर्ने" : "You owe") : (np ? "तपाईंलाई फिर्ता आउनुपर्ने" : "Owed to you"),
+      repayLabel: d.kind === "Loan" ? (np ? "भुक्तानी लेख्नुहोस्" : "Record payment") : (np ? "फिर्ता लेख्नुहोस्" : "Record return"),
+      leftLabel: np ? "बाँकी" : "left",
+      repaidLine: np ? rs(d.principal) + " मध्ये " + rs(d.paid) + " तिरिएको" : rs(d.paid) + " of " + rs(d.principal) + " repaid",
+      linkedLabel: np ? (s.debtExpandedId === d.id ? "लुकाउनुहोस्" : "हेर्नुहोस्") + " · " + d.transactions.length + " जोडिएका कारोबार"
+        : (s.debtExpandedId === d.id ? "Hide " : "View ") + d.transactions.length + " linked transactions",
+      expanded: s.debtExpandedId === d.id,
+      toggle: () => app.patch({ debtExpandedId: s.debtExpandedId === d.id ? null : d.id }),
+      repay: () => {
+        if (d.remaining <= 0) return;
+        const addKind = d.kind === "Loan" ? "Loan repayment" as const : "Lend repayment" as const;
+        const addDir = d.kind === "Loan" ? "debit" as const : "credit" as const;
+        app.go("add", { addKind, addDir, addDebtId: d.id, addTransferId: null, addEntry: "", addNote: "", addParty: "", addError: "", addSrc: s.sources.find(a => a.key === "cash")?.key || s.sources[0]?.key || "", addCat: "", discardAdd: false });
+      },
+      transactions: d.transactions.map(t => ({ id: t.id, label: t.id === d.id ? (d.kind === "Loan" ? (np ? "लिएको ऋण" : "Borrowed money") : (np ? "दिएको ऋण" : "Money lent")) : (d.kind === "Loan" ? (np ? "फिर्ता तिरेको" : "Pay back") : (np ? "फिर्ता पाएको" : "Money returned")), amount: rs(t.amt), date: new Date(t.at).toLocaleDateString(), account: s.sources.find(a => a.key === t.src)?.name || t.src, dir: t.dir }))
+    })),
+    debtsTitle: np ? "लिएको र दिएको ऋण" : "Borrowed & lent",
+    debtsEmpty: np ? "लिएको र दिएको ऋणको विवरण यहाँ देखिनेछ।" : "Borrowed and lent records will appear here.",
+    debtGroups: [
+      { kind: "Loan" as const, title: np ? "लिएको ऋण" : "Borrowed money", sub: np ? "तपाईंले फिर्ता तिर्नुपर्ने रकम" : "Money you need to repay" },
+      { kind: "Lend" as const, title: np ? "दिएको ऋण" : "Money lent", sub: np ? "अरूले फिर्ता गर्नुपर्ने रकम" : "Money others need to return" },
+    ],
+    toDebts: () => app.go("debts"),
+    debtsBack: () => app.back(),
     ranges: (["Daily", "Weekly", "Monthly"] as const).map(r => ({
       label: { Daily: T.daily, Weekly: T.weeklyR, Monthly: T.monthly }[r], bg: s.range === r ? "var(--surface)" : "transparent", fg: s.range === r ? "var(--ink)" : "var(--ink3)", shadow: s.range === r ? "0 1px 2px rgba(0,0,0,.08)" : "none",
       tap: () => app.patch({ range: r })
     })),
     rangeLabel: perName,
-    keptHeadLabel: (net >= 0 ? (np ? "बचेको · " : "Kept · ") : (np ? "बढी खर्च · " : "Overspent · ")) + perName,
-    keptBig: whole(net),
+    keptHeadLabel: (np ? "खुद रकम · " : "Net flow · ") + perName,
+    keptBig: signed(net) + whole(net),
     keptFg: net >= 0 ? "var(--ink)" : "var(--warnInk)",
     keptSentence: periodIn > 0
       ? (net >= 0 ? "Income minus expenses · " + Math.round(net / periodIn * 100) + "% of what came in stayed with you" : "Expenses ran " + rs(-net) + " past income")
@@ -30,7 +60,7 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
     budgetProgress: Math.min(100, periodOut / Math.max(budgetForPeriod, 1) * 100) + "%",
     budgetOver,
     flowFs: fit(Math.max(whole(periodIn).length, whole(periodOut).length) + 1, 30, 8, 18),
-    inMeta: (n => n ? n + (n === 1 ? " deposit" : " deposits") : "Nothing yet")(s.tx.filter(t => t.dir === "credit" && inWin(t)).length),
+    inMeta: (n => n ? n + (n === 1 ? " deposit" : " deposits") : "Nothing yet")(s.tx.filter(t => t.primary !== "Loan" && t.primary !== "Lend" && t.primary !== "Transfer" && t.dir === "credit" && inWin(t)).length),
     spentChip: deltaChip(periodOut, prevTotal),
     spentSentence: vsSentence(periodOut, prevTotal),
     toFlow: () => app.go("flow", { flowDir: "debit", flowKind: "all" }),
@@ -123,7 +153,7 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
     ...(() => {
       const buckets = s.range === "Daily" ? Array.from({ length: 6 }, (_, i) => ({ label: String(i * 4).padStart(2, "0") + "h", amount: debitSum(t => t.off === 0 && Math.floor(new Date(t.at).getHours() / 4) === i) }))
         : s.range === "Weekly" ? [6, 5, 4, 3, 2, 1, 0].map(off => ({ label: wdShort(off), amount: debitSum(t => t.off === off) }))
-          : Array.from({ length: Math.ceil(DAY_OF_MONTH / 7) }, (_, i) => ({ label: (i * 7 + 1) + "–" + Math.min((i + 1) * 7, DAY_OF_MONTH), amount: debitSum(t => inMonth(t) && Math.floor((t.bs.d - 1) / 7) === i) }));
+          : Array.from({ length: Math.ceil(DAY_OF_MONTH / 7) }, (_, i) => ({ label: (i * 7 + 1) + "–" + Math.min((i + 1) * 7, DAY_OF_MONTH), amount: debitSum(t => inMonth(t) && t.bs.d <= DAY_OF_MONTH && Math.floor((t.bs.d - 1) / 7) === i) }));
       const max = Math.max(1, ...buckets.map(b => b.amount));
       return {
         spendingTrend: buckets.map(b => ({ label: b.label, value: kfmt(b.amount), height: (b.amount / max * 100) + "%" })),
@@ -137,8 +167,8 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
         savPotBig: balHero(savingsPot),
         savAcctLine: (np ? "बचतमा · " : "In savings · ") + savingsSources.length + (savingsSources.length === 1 ? " account" : " accounts")
           + " · " + Math.round(Math.max(0, savingsPot) / Math.max(s.savingsGoal, 1) * 100) + (np ? "% आधार" : "% of baseline"),
-        // Saved up to the baseline (navy), the gap still to reach it (striped amber), anything above it (green).
-        savSavedW: Math.max(0, Math.min(savingsPot, s.savingsGoal)) / sc * 100 + "%",
+        // Savings progress is the current balance as a share of the baseline, capped at 100%.
+        savSavedW: Math.min(100, Math.max(0, savingsPot) / Math.max(s.savingsGoal, 1) * 100) + "%",
         savGapW: floorShort / sc * 100 + "%",
         savSurW: surplus / sc * 100 + "%",
         baseLeft: s.savingsGoal / sc * 100 + "%"

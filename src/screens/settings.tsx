@@ -35,13 +35,6 @@ export function Settings({ v }: { v: V }) {
           </div>
           <span className="flex-none text-[13px] font-semibold text-action">{v.editLabel}</span>
         </button>
-        <div role="status" className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
-          <Icon d="M7 3h10v18H7ZM11 18h2" size={20} className={v.storageProblem ? "text-action" : "text-ink-3"} />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-[14px] font-semibold">{v.storageTitle}</span>
-            <span className="text-[13px] leading-[1.45] text-ink-3">{v.storageLine}</span>
-          </div>
-        </div>
         </div>
 
         <Section title={v.prefsTitle}>

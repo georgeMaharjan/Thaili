@@ -2,6 +2,7 @@ import { OB_STEPS } from "../../application/config";
 import type { AppController } from "../../application/controller";
 import { balHero, balRs, fmt, initials, rs, whole } from "../../lib/format";
 import { TABS } from "../../lib/nav";
+import { detachLinks } from "../../lib/transactions";
 import type { ViewContext } from "../context";
 export function shellViewModel(app: Pick<AppController, "patch" | "go" | "flash" | "back" | "transactions" | "auth" | "state" | "catchUpSms" | "_t">, context: Pick<ViewContext, "s" | "DAY_OF_MONTH" | "DAYS_IN_MONTH" | "MONTH_EN" | "MONTH_NP" | "adLabel" | "balance" | "spent" | "remaining" | "daysLeft" | "lastDay" | "allowance" | "T" | "np" | "clabel" | "cats" | "review" | "detail" | "fit" | "savingsPot" | "floorPct" | "floorShort" | "surplus" | "unallocated" | "claimed" | "fundedCount" | "baseDraft" | "obStep" | "segBg" | "segFg" | "segSh">) {
   const { s, DAY_OF_MONTH, DAYS_IN_MONTH, MONTH_EN, MONTH_NP, adLabel, balance, spent, remaining, daysLeft, lastDay, allowance, T, np, clabel, cats, review, detail, fit, savingsPot, floorPct, floorShort, surplus, unallocated, claimed, fundedCount, baseDraft, obStep, segBg, segFg, segSh } = context;
@@ -22,7 +23,7 @@ export function shellViewModel(app: Pick<AppController, "patch" | "go" | "flash"
     toSrcNew: () => app.go("src-new", { srcNewFrom: s.screen, editSrcKey: null, newSrcKind: "bank", newSrcName: "", newSrcColor: "", newSrcAmt: "", newSrcAcct: "" }),
     showTabs: TABS.indexOf(s.screen) > -1 && (s.screen !== "settings" || s.settingsFrom === "settings"),
     addNewLabel: np ? "नयाँ थप्नुहोस्" : "Add new",
-    toAdd: () => app.go("add", { addEntry: "", addNote: "", addError: "", addDir: "debit", addCat: cats[0]?.key || "", addSrc: s.sources.find(x => x.key === "cash")?.key || s.sources[0]?.key || "", discardAdd: false }),
+    toAdd: () => app.go("add", { addEntry: "", addNote: "", addParty: "", addError: "", addDir: "debit", addKind: "Expense", addDebtId: null, addTransferId: null, addCat: cats[0]?.key || "", addSrc: s.sources.find(x => x.key === "cash")?.key || s.sources[0]?.key || "", discardAdd: false }),
     adRange: (np ? "दिन " + DAY_OF_MONTH + " / " : "Day " + DAY_OF_MONTH + " of ") + DAYS_IN_MONTH + " · " + adLabel(0),
     allowAmount: fmt(allowance),
     allowFg: remaining <= 0 ? "var(--warnInk)" : "var(--ink)",
@@ -50,12 +51,6 @@ export function shellViewModel(app: Pick<AppController, "patch" | "go" | "flash"
     showReviewBanner: review.length > s.reviewHidden,
     dismissReviewBanner: () => app.patch({ reviewHidden: review.length }),
     reviewCountBig: review.length + (review.length === 1 ? " item" : " items"),
-    reviewChip: {
-      label: T.review + " · " + review.length,
-      bg: s.txFilter === "review" ? "var(--uncat)" : "var(--tintU)",
-      fg: s.txFilter === "review" ? "var(--surface)" : "var(--uncat)",
-      tap: () => app.patch({ txFilter: s.txFilter === "review" ? "all" : "review", toast: null })
-    },
     detailKindBg: detail.dir === "credit" ? "var(--tintG)" : detail.dir === "transfer" ? "var(--tintN)" : "var(--tintO)",
     detailKindFg: detail.dir === "credit" ? "var(--pos)" : detail.dir === "transfer" ? "var(--navy)" : "var(--out)",
     editing: s.editing,
@@ -72,7 +67,7 @@ export function shellViewModel(app: Pick<AppController, "patch" | "go" | "flash"
     confirmDelete: async () => {
       if (!(await app.auth("Delete transaction")).ok) return;
       const prev = app.state.tx;
-      app.patch({ deleting: false, screen: s.from || "txns", tx: prev.filter(t => t.id !== detail.id) });
+      app.patch({ deleting: false, screen: s.from || "txns", tx: detachLinks(prev, detail.id).filter(t => t.id !== detail.id) });
       app.flash("Transaction deleted", { tx: prev });
     },
 

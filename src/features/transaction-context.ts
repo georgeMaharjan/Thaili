@@ -1,7 +1,6 @@
 import type { AppController } from "../application/controller";
 import type { DatedTransaction } from "../domain/models";
 import { adOf, daysInBsMonth, monthKey } from "../lib/bs";
-import { needsReview } from "../lib/nav";
 import { filterEntries, flowTotals } from "../lib/transactions";
 import type { SharedContext } from "./shared-context";
 
@@ -10,8 +9,8 @@ export function transactionContext(app: Pick<AppController, never>, context: Pic
   const inTxWin = (t: DatedTransaction) => s.txRange === "today" ? t.off === 0 : s.txRange === "week" ? t.off < 7
     : s.txRange === "custom" ? s.txFrom !== null && s.txTo !== null && t.off <= s.txFrom && t.off >= s.txTo : monthKey(t.bs) === MONTH_KEY;
   const q = s.txQuery.trim().toLowerCase();
-  const filterContext = { inRange: inTxWin, needsReview: (t: DatedTransaction) => needsReview(t, Date.now()), essential: isEss, category: clabel, account: (k: string) => srcOf(k).name };
-  const appliedFilters = { query: s.txQuery, categories: s.txCategories, spending: s.txSpending, review: s.txFilter === "review", sources: s.txSources };
+  const filterContext = { inRange: inTxWin, essential: isEss, category: clabel, account: (k: string) => srcOf(k).name };
+  const appliedFilters = { query: s.txQuery, categories: s.txCategories, spending: s.txSpending, sources: s.txSources };
   const filtered = filterEntries(s.tx, appliedFilters, filterContext);
   const draftFilters = s.filterDraft || appliedFilters;
   const previewFilters = { ...draftFilters, query: s.txQuery };

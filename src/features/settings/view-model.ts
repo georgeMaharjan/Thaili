@@ -91,8 +91,7 @@ export function settingsViewModel(app: Pick<AppController, "patch" | "go" | "aut
     darkSh: segSh(dark),
     settingsIsTab: s.settingsFrom === "settings",
     settingsBack: () => app.go(s.settingsFrom === "settings" ? "home" : s.settingsFrom || "home"),
-    storageTitle: s.storageStatus.kind === "error" ? (np ? "फोनमा सुरक्षित गर्न सकिएन" : "Unable to save on this phone")
-      : (np ? "फोनमा सुरक्षित" : "Saved on this phone"),
+    storageTitle: s.storageStatus.kind === "error" ? (np ? "फोनमा सुरक्षित गर्न सकिएन" : "Unable to save on this phone") : (np ? "फोनमा सुरक्षित" : "Saved on this phone"),
     storageLine: s.storageStatus.kind === "error"
       ? (np ? "पछिल्ला परिवर्तन सुरक्षित नभएको हुन सक्छ। एप खुला राखेर फोनको खाली ठाउँ जाँच्नुहोस्।" : "Recent changes may not be saved. Keep Thaili open and check available storage.")
       : (np ? "डेटा यही फोनमा राखिन्छ। थैलीको क्लाउड सिङ्क र ब्याकअप उपलब्ध छैन।" : "Data is stored on this phone. Thaili cloud sync and backup are unavailable."),

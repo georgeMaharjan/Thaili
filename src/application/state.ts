@@ -10,6 +10,7 @@ import type { StoreStatus } from "./ledger-store";
 import type { Filters } from "../lib/transactions";
 
 export type RuleDraft = { id: string | null; kw: string; cat: string | null };
+export type AddKind = "Income" | "Expense" | "Loan" | "Lend" | "Loan repayment" | "Lend repayment" | "Transfer";
 export type AppState = {
   calendarDay: string; loaded: boolean; splash: boolean; screen: Screen;
   tx: DatedTransaction[]; sources: Account[]; roles: Record<string, string>;
@@ -23,6 +24,7 @@ export type AppState = {
   rawOpen: boolean; editing: boolean; deleting: boolean; range: "Daily" | "Weekly" | "Monthly";
   insCatsAll: boolean; ruleEdit: RuleDraft | null;
   addEntry: string; addCat: string; addSrc: string; addDir: "debit" | "credit";
+  addKind: AddKind; addParty: string; addDebtId: string | null; addTransferId: string | null;
   addNote: string; addError: string; discardAdd: boolean;
   srcKey: string | null; toast: string | null; undoState: Partial<AppState> | null;
   appVersion: string; update: AppUpdate | null; updateBusy: boolean; homeAccountsOpen: boolean;
@@ -30,8 +32,9 @@ export type AppState = {
   notifMode: "On" | "Off"; detTails: Record<string, string>; scanTx: DatedTransaction[];
   scanResult: ReturnType<typeof importTransactions> | null; scanOrphans: number;
   smsSince: number | null; notificationSince: number | null; captureStartAt: number | null; theme: "light" | "dark"; lang: "EN" | "NP";
-  txFilter: string; savingsGoal: number; splitMode: SplitMode; customCats: Category[]; newCatName: string; newCatIn: boolean;
+  savingsGoal: number; splitMode: SplitMode; customCats: Category[]; newCatName: string; newCatIn: boolean; newCatColor: string; newCatIcon: string; catsAddOpen: boolean; catsQuery: string; catsShowAll: boolean;
   rulePrompt: { kw: string | null; cat: string; label: string } | null;
+  debtExpandedId: string | null;
   newSrcKind: string; newSrcName: string; newSrcColor: string; newSrcAmt: string; newSrcRole: string;
   newSrcAcct: string; newSrcField: string;
   detState: "done" | "scanning" | "reading" | "unsupported" | "error"; detFrom: string;
@@ -41,7 +44,7 @@ export type AppState = {
   syncRaw: boolean; // Legacy local raw-text retention preference; no sync controls.
   goalName: string; goalAmt: string; goalPos: string; goalError: string; discardGoal: boolean;
   catsMode: string; catsFrom: Screen; goalsFrom: Screen; settingsFrom: Screen;
-  remarkDraft: string | null; txCategories: string[]; txSpending: string; txSources: string[]; typeEditOpen: boolean;
+  remarkDraft: string | null; txCategories: string[]; txSpending: string; txSources: string[]; typeEditOpen: boolean; typeTransferForId: string | null; typePartyMode: boolean; typePartyDraft: string;
   filtersOpen: boolean; filterDraft: Filters | null; txQuery: string;
   txRange: string; txFrom: number | null; txTo: number | null; calOpen: boolean;
   calA: number | null; calB: number | null; calKey: number;
@@ -60,16 +63,16 @@ export function initialState(): AppState {
   return {
     calendarDay: new Date().toDateString(), loaded: false, splash: true, screen: "welcome", tx: [], setupComplete: false, storageStatus: { kind: "local", pending: false }, resetDataOpen: false,
     expenseGoalMode: "amount", expenseGoalValue: 0, expenseGoalSet: false, expenseGoalOpen: false, expenseGoalDraftMode: "amount", expenseGoalDraft: "",
-    picked: [],
+    picked: ["food", "transport", "grocery", "bills", "shopping", "health"],
     saveTarget: 0, ess: {}, stackIdx: 0, detailId: null, from: "txns", srcFrom: "insights",
     rawOpen: false, editing: false, deleting: false,
-    range: "Monthly", insCatsAll: false, ruleEdit: null, addEntry: "", addCat: "", addSrc: "", addDir: "debit", addNote: "", addError: "", discardAdd: false,
-    srcKey: null, toast: null, undoState: null, appVersion: "", update: null, updateBusy: false, homeAccountsOpen: false, perms: [false, false], // real device state; see refreshPerms()
+    range: "Monthly", insCatsAll: false, ruleEdit: null, addEntry: "", addCat: "", addSrc: "", addDir: "debit", addKind: "Expense", addParty: "", addDebtId: null, addTransferId: null, addNote: "", addError: "", discardAdd: false,
+    srcKey: null, toast: null, undoState: null, appVersion: "", update: null, updateBusy: false, homeAccountsOpen: true, perms: [false, false], // real device state; see refreshPerms()
     appLock: false, locked: false, unlockBusy: false, unlockError: null, notifMode: "On",
     detTails: {}, scanTx: [], scanResult: null, scanOrphans: 0, smsSince: null, notificationSince: null, captureStartAt: null,
-    theme: "light", lang: "EN", txFilter: "all",
+    theme: "light", lang: "EN",
     savingsGoal: 0, splitMode: "Queue",
-    customCats: [], newCatName: "", newCatIn: false, rules: [], rulePrompt: null,
+    customCats: [], newCatName: "", newCatIn: false, newCatColor: "#3975B8", newCatIcon: "tag", catsAddOpen: false, catsQuery: "", catsShowAll: false, rules: [], rulePrompt: null, debtExpandedId: null,
     sources: [],
     newSrcKind: "bank", newSrcName: "", newSrcColor: "", newSrcAmt: "", newSrcRole: "spending",
     newSrcAcct: "", newSrcField: "acct",
@@ -79,7 +82,7 @@ export function initialState(): AppState {
     goals: [],
     goalName: "", goalAmt: "", goalPos: "bottom", goalError: "", discardGoal: false,
     catsMode: "setup", catsFrom: "settings", goalsFrom: "home", settingsFrom: "home",
-    remarkDraft: null, txSources: [], typeEditOpen: false,
+    remarkDraft: null, txSources: [], typeEditOpen: false, typeTransferForId: null, typePartyMode: false, typePartyDraft: "",
     txCategories: [], txSpending: "all", filtersOpen: false, filterDraft: null,
     txQuery: "", txRange: "month", txFrom: null, txTo: null, calOpen: false, calA: null, calB: null, calKey: calendarAt(new Date()).MONTH_KEY,
     flowDir: "debit", flowKind: "all", reviewHidden: 0, notifCardHidden: false, catDeleting: null, savExplain: false, baseAmt: "", baseFresh: true, baseSetup: false, baseFrom: null,

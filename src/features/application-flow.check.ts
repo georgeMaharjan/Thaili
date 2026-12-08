@@ -9,6 +9,7 @@ import { hydrated, snapshot } from "../lib/pouch.ts";
 import Screens from "../screens/index.tsx";
 import { NEPAL_BFIS } from "../lib/nepal-bfis.ts";
 import { institutionForAccount } from "../lib/institutions.ts";
+import { debtRecords } from "../lib/transactions.ts";
 
 const app = new AppController({});
 // A synchronous state writer exercises the same commands/models without browser or native effects.
@@ -18,7 +19,7 @@ app.state = { ...initialState(), loaded: true, splash: false };
 app.renderVals().toPermission(); assert.equal(app.state.screen, "register");
 app.patch({ regName: "Fixture User", regPhone: "9800000000" }); app.renderVals().regSubmit();
 assert.equal(app.state.user!.phone, "+9779800000000"); assert.equal(app.state.screen, "permission");
-assert.deepEqual(app.state.picked, []); assert.equal(app.state.saveTarget, 0); assert.equal(app.state.savingsGoal, 0); assert.deepEqual(app.state.rules, []);
+assert.deepEqual(app.state.picked, ["food", "transport", "grocery", "bills", "shopping", "health"]); assert.equal(app.state.saveTarget, 0); assert.equal(app.state.savingsGoal, 0); assert.deepEqual(app.state.rules, []);
 app.renderVals().detectManual(); assert.equal(app.state.sources[0].key, "cash");
 app.go("src-new", { newSrcKind: "manual", newSrcName: "Savings", newSrcAmt: "10000", newSrcRole: "savings", srcNewFrom: "source" });
 app.renderVals().newSrcCreate(); assert.equal(app.state.sources.length, 2);
@@ -84,6 +85,103 @@ const wallet = app.state.sources.at(-1)!;
 assert.equal(wallet.base, "eSewa"); assert.equal(wallet.acct, null);
 assert.equal(app.renderVals().setupSources.find(x => x.name === "eSewa")!.acct, "No number needed");
 
+// Demo flow: named loans/lends accumulate linked repayments; transfers link opposite-side entries.
+let model = app.renderVals();
+model.toAdd(); model = app.renderVals();
+assert.equal(model.homeDebts.length, 0);
+assert.ok(!model.addKindOptions.some(x => x.label === "Pay back" || x.label === "Money returned"));
+model.addKindOptions.find(x => x.label === "Borrowed money")!.tap();
+app.patch({ addEntry: "1000", addParty: "Asha", addSrc: savings.key });
+model = app.renderVals(); assert.equal(model.addReady, true); model.commitAdd();
+let loan = debtRecords(app.state.tx).find(x => x.kind === "Loan")!;
+assert.equal(loan.remaining, 1000); assert.equal(loan.transactions.length, 1);
+assert.ok(app.renderVals().homeDebts.some(d => d.id === loan.id && d.status.includes("left")));
+app.renderVals().homeDebts.find(d => d.id === loan.id)!.tap();
+assert.equal(app.state.screen, "debts");
+assert.ok(app.renderVals().debtRecords.find(d => d.id === loan.id)?.expanded);
+const debtsMarkup = renderToStaticMarkup(createElement(Screens, { v: app.renderVals() }));
+assert.ok(debtsMarkup.includes("Record payment")); assert.ok(debtsMarkup.includes("Borrowed money"));
+app.patch({ screen: "home" });
+model = app.renderVals(); model.debtRecords.find(x => x.id === loan.id)!.repay();
+app.patch({ addEntry: "400", addSrc: savings.key });
+model = app.renderVals(); assert.equal(model.addReady, true); model.commitAdd();
+loan = debtRecords(app.state.tx).find(x => x.id === loan.id)!;
+assert.equal(loan.remaining, 600); assert.equal(loan.transactions.length, 2);
+model = app.renderVals(); model.debtRecords.find(x => x.id === loan.id)!.repay();
+app.patch({ addEntry: "601", addSrc: savings.key });
+assert.equal(app.renderVals().addReady, false);
+app.patch({ addEntry: "600" }); app.renderVals().commitAdd();
+loan = debtRecords(app.state.tx).find(x => x.id === loan.id)!;
+assert.equal(loan.remaining, 0); assert.equal(loan.transactions.length, 3);
+assert.ok(app.renderVals().homeDebts.some(d => d.id === loan.id && d.status === "Settled"));
+assert.ok(!app.renderVals().addKindOptions.some(x => x.label === "Pay back"));
+
+model = app.renderVals(); model.toAdd(); model = app.renderVals();
+model.addKindOptions.find(x => x.label === "Money lent")!.tap();
+app.patch({ addEntry: "500", addParty: "Bikash", addSrc: savings.key });
+app.renderVals().commitAdd();
+let lend = debtRecords(app.state.tx).find(x => x.kind === "Lend")!;
+assert.equal(lend.remaining, 500);
+assert.ok(app.renderVals().addKindOptions.some(x => x.label === "Money returned"));
+model = app.renderVals(); model.debtRecords.find(x => x.id === lend.id)!.repay();
+app.patch({ addEntry: "200", addSrc: savings.key }); app.renderVals().commitAdd();
+lend = debtRecords(app.state.tx).find(x => x.id === lend.id)!;
+assert.equal(lend.remaining, 300); assert.equal(lend.transactions.length, 2);
+
+model = app.renderVals(); model.toAdd(); model = app.renderVals();
+model.addKindOptions.find(x => x.label === "Income")!.tap();
+app.patch({ addEntry: "750", addSrc: wallet.key, addCat: app.renderVals().addCategoryOptions[0]?.key || "salary", addNote: "Wallet deposit" });
+app.renderVals().commitAdd();
+model = app.renderVals(); model.toAdd(); model = app.renderVals();
+model.addKindOptions.find(x => x.label === "Transfer")!.tap();
+app.patch({ addEntry: "744", addSrc: savings.key });
+model = app.renderVals();
+const matchingCredit = model.addTransferMatches.find(x => app.state.tx.find(t => t.id === x.id)?.src === wallet.key)!;
+assert.ok(matchingCredit); matchingCredit.tap();
+app.renderVals().commitAdd();
+const linked = app.state.tx.filter(t => t.primary === "Transfer" && t.pairedTransferId);
+assert.equal(linked.length, 2); assert.equal(linked[0].cat, null); assert.equal(linked[0].pairedTransferId, linked[1].id);
+assert.equal(app.renderVals().txTotals.income, "Rs 0");
+
+// Detail type choices follow the signed direction and can create named lend/loan records.
+let detailModel = app.renderVals();
+assert.equal(detailModel.homeAccountsOpen, true);
+detailModel.toggleHomeAccounts(); assert.equal(app.renderVals().homeAccountsOpen, false);
+app.renderVals().toggleHomeAccounts(); assert.equal(app.renderVals().homeAccountsOpen, true);
+app.openDetail(linked[0].id, "txns");
+detailModel = app.renderVals();
+assert.ok(detailModel.detailFields.some(f => f.label === "Linked transfer"));
+detailModel.detailFields.find(f => f.label === "Linked transfer")!.tap!();
+assert.equal(app.renderVals().detailMerchant, app.state.tx.find(t => t.id === linked[0].pairedTransferId)!.m);
+const unpairedTransfer = { ...linked[0], id: "unpaired-transfer-a", amt: 503, pairedTransferId: null };
+const otherUnpairedTransfer = { ...linked[1], id: "unpaired-transfer-b", amt: 500, pairedTransferId: null };
+app.patch({ tx: [...app.state.tx, unpairedTransfer, otherUnpairedTransfer] });
+app.openDetail(unpairedTransfer.id, "txns"); detailModel = app.renderVals();
+detailModel.typeOptions.find(o => o.type === "Transfer")!.tap();
+detailModel = app.renderVals();
+assert.ok(detailModel.typeTransferMatches.some(t => t.id === otherUnpairedTransfer.id));
+detailModel.typeTransferMatches.find(t => t.id === otherUnpairedTransfer.id)!.tap();
+assert.equal(app.state.tx.find(t => t.id === unpairedTransfer.id)!.pairedTransferId, otherUnpairedTransfer.id);
+assert.equal(app.state.tx.find(t => t.id === otherUnpairedTransfer.id)!.pairedTransferId, unpairedTransfer.id);
+const negativeDetail = app.state.tx.find(t => t.dir === "debit" && t.primary === "Expense")!;
+app.openDetail(negativeDetail.id, "txns"); detailModel = app.renderVals();
+assert.deepEqual(detailModel.typeOptions.map(o => o.label), ["Expense", "Money lent", "Transfer"]);
+detailModel.typeOptions.find(o => o.type === "Lend")!.tap();
+detailModel = app.renderVals(); assert.equal(detailModel.typePartyMode, true);
+detailModel.typePartyDraftType({ target: { value: "Nima" } }); app.renderVals().typePartySave();
+assert.equal(debtRecords(app.state.tx).find(d => d.id === negativeDetail.id)?.party, "Nima");
+model = app.renderVals(); model.toAdd(); model = app.renderVals();
+model.addKindOptions.find(o => o.label === "Income")!.tap();
+app.patch({ addEntry: "125", addSrc: wallet.key, addCat: "salary" }); app.renderVals().commitAdd();
+const positiveDetail = app.state.tx.find(t => t.dir === "credit" && t.primary === "Income")!;
+app.openDetail(positiveDetail.id, "txns"); detailModel = app.renderVals();
+assert.deepEqual(detailModel.typeOptions.map(o => o.label), ["Income", "Borrowed money", "Transfer"]);
+detailModel.typeOptions.find(o => o.type === "Loan")!.tap();
+detailModel = app.renderVals(); detailModel.typePartyDraftType({ target: { value: "Asha" } }); app.renderVals().typePartySave();
+assert.equal(debtRecords(app.state.tx).find(d => d.id === positiveDetail.id)?.party, "Asha");
+app.go("cats", { catsMode: "edit", catsFrom: "settings", newCatIn: true, catsQuery: "" });
+assert.ok(app.renderVals().catRows.some(c => c.label === "Salary"));
+
 // Retired prototypes cannot be reached or invoked. Review notes use Details' real editor.
 for (const retired of ["signup", "restore", "merge", "sync"]) {
   assert.equal(isScreen(retired), false); assert.throws(() => app.go(retired), /Unknown screen/);
@@ -93,7 +191,7 @@ for (const action of ["authSubmit", "restoreNow", "mergeNow", "backupNow", "stop
 }
 app.go("settings");
 const settingsMarkup = renderToStaticMarkup(createElement(Screens, { v: app.renderVals() }));
-assert.ok(settingsMarkup.includes("Thaili cloud sync and backup are unavailable."));
+assert.ok(!settingsMarkup.includes("Thaili cloud sync and backup are unavailable."));
 assert.ok(!settingsMarkup.includes("Sync settings"));
 app.patch({ storageStatus: { kind: "error", pending: false } });
 assert.ok(app.renderVals().storageLine.includes("Keep Thaili open"));

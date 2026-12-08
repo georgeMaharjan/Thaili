@@ -43,14 +43,20 @@ export type TransactionsScreenModel = Pick<AppViewModel,
   "typeEditOpen" |
   "typeEditClose" |
   "typeOptions" |
+  "typePartyCancel" |
+  "typePartyDraft" |
+  "typePartyDraftType" |
+  "typePartyMode" |
+  "typePartyLabel" |
+  "typePartySave" |
+  "typeTransferMode" |
+  "typeTransferMatches" |
   "detailMerchant" |
   "detailRaw" |
   "detailShowCats" |
   "filterCategories" |
   "filterResultCount" |
   "filterSources" |
-  "filterReview" |
-  "filterReviewSet" |
   "filterSpending" |
   "filterSpendingSet" |
   "filtersApply" |

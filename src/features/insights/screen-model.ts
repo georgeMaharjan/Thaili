@@ -2,6 +2,12 @@ import type { AppViewModel } from "../view-model";
 
 /** Only the values and actions consumed by this feature’s screens. */
 export type InsightsScreenModel = Pick<AppViewModel,
+  "debtRecords" |
+  "debtsTitle" |
+  "debtsEmpty" |
+  "debtGroups" |
+  "debtsBack" |
+  "toDebts" |
   "baseAmtFg" |
   "baseAmtLabel" |
   "baseBack" |

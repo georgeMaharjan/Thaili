@@ -1,7 +1,7 @@
 import type { HomeScreenModel as V } from "../features/home/screen-model";
 // Balance-led Home and native manual-entry form.
 import { Picker } from "@/components/sheet";
-import { Bar,Btn,CARD,Chevron,Chips,HeadLink,Hero,Icon,IconBtn,P,Pull,Section,Tile,TopBar,TxCard,cx } from "@/components/ui";
+import { AccountLogo,Bar,Btn,CARD,Chevron,Chips,HeadLink,Hero,Icon,IconBtn,P,Pull,Section,TopBar,TxCard,cx } from "@/components/ui";
 
 export function Home({ v }: { v: V }) {
   return <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -12,18 +12,18 @@ export function Home({ v }: { v: V }) {
     <Pull onRefresh={v.refreshTransactions} className="min-h-0 flex-1">
       <div className="flex flex-col gap-6 px-5 pb-[48px]">
         <section className="balance-card rounded-[20px] px-5 py-3" aria-label="Account balances">
-          <div className="flex items-center justify-between"><span className="text-[15px] font-medium">{v.haveLabel}</span><div className="flex items-center"><button onClick={v.toggleBal} aria-label={v.balEyeLabel} className="press flex size-[44px] items-center justify-center"><Icon d={v.balEyeD} size={19} /></button><button type="button" onClick={v.toggleHomeAccounts} aria-expanded={v.homeAccountsOpen} aria-controls="home-accounts-list" aria-label={v.homeAccountsToggleLabel} title={v.homeAccountsToggleLabel} className="press flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-[12px] font-semibold"><span>{v.homeAccountsHeading}</span><Icon d={P.expand} size={18} className={cx("transition-transform motion-reduce:transition-none", v.homeAccountsOpen && "rotate-180")} /></button></div></div>
+          <div className="flex items-center justify-between"><span className="text-[15px] font-medium">{v.haveLabel}</span><button onClick={v.toggleBal} aria-label={v.balEyeLabel} className="press flex size-[44px] items-center justify-center"><Icon d={v.balEyeD} size={19} /></button></div>
           <Hero value={v.totalBal} fs="32px" rs="text-[16px]" />
-          <span className="mt-1 block text-[12px] text-ink-2">{v.haveMeta}</span>
           <div className="mt-3 grid grid-cols-2 gap-3 border-t border-white/15 pt-3">
-            {[{label:"Spent this month", total:v.homeSpentCompact, tap:v.toTxns},{label:"Savings balance", total:v.homeSavingsTotal, tap:v.toggleHomeAccounts}].map((g) => <button key={g.label} onClick={g.tap} className="press min-h-[42px] text-left"><span className="block text-[12px] text-ink-2">{g.label}</span><span className="break-words font-display text-[20px] font-semibold tabular-nums">{g.total}</span></button>)}
+            {[{label:"Spent this month", total:v.homeSpentCompact, tap:v.toTxns},{label:"Savings balance", total:v.homeSavingsTotal, tap:v.manageHomeAccounts}].map((g) => <button key={g.label} onClick={g.tap} className="press min-h-[42px] text-left"><span className="block text-[12px] text-ink-2">{g.label}</span><span className="break-words font-display text-[20px] font-semibold tabular-nums">{g.total}</span></button>)}
           </div>
-          <div id="home-accounts-list" role="region" aria-label={v.homeAccountsHeading} hidden={!v.homeAccountsOpen} className="mt-3 border-t border-white/15 pt-3">
+          <button type="button" onClick={v.toggleHomeAccounts} aria-expanded={v.homeAccountsOpen} aria-controls="home-accounts-list" className="press mt-3 flex min-h-[44px] w-full items-center justify-between border-t border-white/15 pt-3 text-left text-[13px] font-semibold text-ink-2"><span>{v.homeAccountsHeading}</span><Icon d={P.expand} size={17} className={cx("transition-transform motion-reduce:transition-none",v.homeAccountsOpen&&"rotate-180")} /></button>
+          <div id="home-accounts-list" role="region" aria-label={v.homeAccountsHeading} hidden={!v.homeAccountsOpen}>
             {v.homeAccountsGroups.map(group => <div key={group.key} className="mb-3 last:mb-0">
               <h2 className="mb-1 px-1 text-[12px] font-semibold text-ink-2">{group.label}</h2>
               {group.rows.map((account, i: number) => <button key={account.key} type="button" onClick={account.tap} className={cx("press flex min-h-[56px] w-full items-center gap-3 text-left", i > 0 && "border-t border-white/10")}>
-                <Tile d={account.icon} tint={account.dot + "30"} fg={account.dot} className="size-[34px] rounded-xl" size={17} />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5"><span className="truncate text-[14px] font-semibold">{account.name}</span><span className="truncate text-[12px] text-ink-2">{account.meta}</span></span>
+                <AccountLogo account={account} size={34} />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5"><span className="truncate text-[14px] font-semibold">{account.name}</span>{account.meta && <span className="truncate text-[12px] text-ink-2">{account.meta}</span>}</span>
                 <span className="flex-none font-display text-[15px] font-semibold tabular-nums">{account.balance}</span><Chevron />
               </button>)}
             </div>)}
@@ -35,8 +35,14 @@ export function Home({ v }: { v: V }) {
         <Section title={v.t.goals} action={<HeadLink onClick={v.toGoal}>Manage</HeadLink>} className="gap-3">
           <button onClick={v.toGoal} className="press flex min-h-[64px] w-full items-center justify-between rounded-2xl bg-tint-g px-4 py-3 text-left"><strong className="text-[15px]">Monthly savings goal</strong><strong className="font-display text-[20px]">{v.homeSavingsTarget}</strong></button>
           {v.homeGoals.slice(0,2).map((g, i: number) => <button key={i} onClick={g.tap} className="press flex flex-col gap-3 rounded-2xl bg-tint-g p-4"><span className="flex w-full items-center justify-between gap-3"><strong className="min-w-0 truncate text-[15px]">{g.name}</strong><span className="text-[13px] text-ink-2">{g.pct}</span></span><Bar width={g.width} color="var(--pos)" className="h-[6px] w-full rounded-full" /><span className="text-[13px] text-ink-2">{g.got} of Rs {g.target}</span></button>)}
-          {v.floorPending && <p className="text-[13px] leading-normal text-ink-3">{v.floorLine}</p>}
         </Section>
+        {!!v.homeDebts.length && <Section title="Borrowed & lent" className="gap-3">
+          {v.homeDebts.map(d => <button key={d.id} type="button" onClick={d.tap} className="press flex flex-col gap-2 rounded-2xl bg-surface-2 p-4 text-left">
+            <span className="flex items-center justify-between gap-3"><span className="min-w-0 truncate text-[14px] font-semibold">{d.kindLabel} {d.party}</span><span className="flex-none text-[12px] text-ink-3">{d.status}</span></span>
+            <Bar width={d.progress} color="var(--pos)" className="h-[6px] w-full rounded-full" />
+            <span className="text-[12px] text-ink-3">{d.paid} of {d.principal} repaid · {d.remaining} remaining</span>
+          </button>)}
+        </Section>}
         <Section title="Monthly budget">
           <button onClick={v.toBudget} className={cx("press flex w-full flex-col gap-3 rounded-2xl p-4 text-left",v.homeBudgetOver?"bg-tint-w":"bg-surface-2")}>
             <div className="grid w-full grid-cols-2 gap-3"><span className="text-[13px] text-ink-2">Available<strong className="mt-1 block font-display text-[20px] text-ink">{v.homeBudgetAvailable}</strong></span><span className="text-[13px] text-ink-2">Used<strong className="mt-1 block font-display text-[20px] text-ink">{v.homeBudgetUsed}</strong></span></div>
@@ -54,14 +60,17 @@ export function Add({ v }: { v: V }) {
   return <form className="flex min-h-0 flex-1 flex-col overflow-hidden" onSubmit={e => { e.preventDefault(); v.commitAdd(); }}>
     <TopBar onBack={v.addCancel} icon={P.close} label="Cancel transaction" title="New transaction" />
     <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-auto px-5 pt-3 pb-6">
-      <div className="native-segment" aria-label="Transaction type">{([["debit","Expense"],["credit","Income"]] as const).map(([key,label]) => <button type="button" key={key} aria-pressed={v.addDirection === key} onClick={() => v.addDirectionSet(key)}>{label}</button>)}</div>
-      <label className="flex flex-col gap-2 rounded-[20px] bg-surface-2 p-5"><span className="text-[14px] text-ink-2">{v.addDirection === "credit" ? "Amount received" : "Amount paid"}</span><span className="flex min-w-0 items-baseline gap-2"><span className="font-display text-[22px] text-ink-3">Rs</span><input aria-label="Amount" inputMode="decimal" autoComplete="off" value={v.addAmount} onChange={v.addAmountType} className="min-w-0 w-full bg-transparent font-display text-[44px] font-bold tabular-nums outline-none" /></span></label>
-      <Picker label={v.addDirection === "credit" ? "Received into" : "Paid from"} value={v.addAccount} onChange={v.addAccountSet} options={v.addAccounts.map((a) => ({ value: a.key, label: a.name }))} />
-      <section className="flex flex-col gap-3" aria-label="Category">
+      <div className="grid grid-cols-2 gap-2" aria-label="Transaction type">{v.addKindOptions.map((item, i: number) => <button type="button" key={i} aria-pressed={item.selected} onClick={item.tap} className={cx("press flex min-h-[52px] items-center gap-2 rounded-xl border px-3 py-2 text-left text-[14px] font-medium",item.selected?"border-action bg-tint-r text-ink":"border-line bg-surface text-ink-2")}><Icon d={item.icon} size={18} className={item.selected?"text-action":"text-ink-3"} />{item.label}</button>)}</div>
+      <label className="flex flex-col gap-2 rounded-[20px] bg-surface-2 p-5"><span className="text-[14px] text-ink-2">{v.addKind === "Loan" ? "Amount borrowed" : v.addKind === "Lend" ? "Amount lent out" : v.addKind === "Loan repayment" ? "Payment amount" : v.addKind === "Lend repayment" ? "Amount returned" : v.addKind === "Transfer" ? "Transfer amount" : v.addDirection === "credit" ? "Amount received" : "Amount paid"}</span><span className="flex min-w-0 items-baseline gap-2"><span className="font-display text-[22px] text-ink-3">Rs</span><input aria-label="Amount" inputMode="decimal" autoComplete="off" value={v.addAmount} onChange={v.addAmountType} className="min-w-0 w-full bg-transparent font-display text-[44px] font-bold tabular-nums outline-none" /></span></label>
+      <Picker label={v.addKind === "Transfer" ? (v.addDirection === "credit" ? "Money arrives in" : "Money leaves from") : v.addDirection === "credit" ? "Received into" : "Paid from"} value={v.addAccount} onChange={v.addAccountSet} options={v.addAccounts.map((a) => ({ value: a.key, label: a.name, account: a }))} />
+      {(v.addKind === "Loan" || v.addKind === "Lend") && <label className="field">{v.addKind === "Loan" ? "Borrowed from" : "Lent to"} <input value={v.addParty} onChange={v.addPartyType} placeholder="Name of the person" maxLength={60} /></label>}
+      {(v.addKind === "Loan repayment" || v.addKind === "Lend repayment") && <section className="flex flex-col gap-2" aria-label="Choose an open balance"><h2 className="text-[14px] font-semibold">{v.addKind === "Loan repayment" ? "Choose what you're paying back" : "Choose what is being returned"}</h2>{v.addDebtOptions.map((d,i: number) => <button type="button" key={i} onClick={d.tap} aria-pressed={d.selected} className={cx("press flex min-h-[48px] items-center justify-between rounded-xl border px-4 text-left",d.selected?"border-action bg-tint-u":"border-line bg-surface")}><span>{d.label}</span>{d.selected&&<span aria-hidden="true">✓</span>}</button>)}</section>}
+      {v.addKind === "Transfer" && <section className="flex flex-col gap-2" aria-label="Match the other side of this transfer"><h2 className="text-[14px] font-semibold">Matching transaction <span className="font-normal text-ink-3">· within Rs 10</span></h2>{v.addTransferMatches.map((m,i: number) => <button type="button" key={i} onClick={m.tap} aria-pressed={m.selected} className={cx("press flex min-h-[48px] items-center justify-between rounded-xl border px-4 text-left",m.selected?"border-action bg-tint-u":"border-line bg-surface")}><span className="truncate">{m.label}</span>{m.selected&&<span aria-hidden="true">✓</span>}</button>)}{v.addAmount&&v.addTransferMatches.length===0&&<p className="text-[13px] text-ink-3">No match yet. Record or import the opposite side on another account first.</p>}</section>}
+      {(v.addKind === "Income" || v.addKind === "Expense") && <section className="flex flex-col gap-3" aria-label="Category">
         <h2 className="text-[14px] font-semibold">Category</h2>
         <Chips items={v.addCategoryOptions} className="gap-2" chipClass="min-h-[44px] px-3 py-2 text-[14px]" />
         <button type="button" onClick={v.addCategoryNew} className="min-h-[40px] self-start text-[14px] font-semibold text-action">+ Add a category</button>
-      </section>
+      </section>}
       <label className="field">Note <span className="sr-only">optional</span><textarea rows={2} value={v.addNote} onChange={v.addNoteType} maxLength={80} /></label>
       <div className="flex items-center gap-2 text-[13px] text-ink-3"><Icon d={P.calendar} size={17} />Today · {v.addDateLabel}</div>
       {v.addError && <p role="alert" className="text-[14px] text-action">{v.addError}</p>}
@@ -86,7 +95,7 @@ export function Stack({ v }: { v: V }) {
               <span className="text-[15px] font-semibold text-ink-2">{v.cardMerchant}</span>
               <span className="text-[12px] text-ink-3">{v.cardMeta}</span>
             </div>
-            <Chips items={v.cardCats} className="" />
+            <Chips items={v.cardCats} className="" chipClass="min-h-[44px] px-3 py-2 text-[14px]" />
           </div>
           <div className="flex items-center justify-between px-1.5">
             <button onClick={v.cardSkip} className={cx(action, "text-ink-3")}>Skip<Icon d="M5 12h14M13 6l6 6-6 6" size={16} /></button>

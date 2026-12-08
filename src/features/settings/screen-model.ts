@@ -49,9 +49,6 @@ export type SettingsScreenModel = Pick<AppViewModel,
   "settingsBack" | "settingsIsTab" |
   "spacingLabel" |
   "spacingMeta" |
-  "storageLine" |
-  "storageProblem" |
-  "storageTitle" |
   "t" |
   "toProfile" |
   "userInitials" |

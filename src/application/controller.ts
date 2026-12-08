@@ -68,7 +68,7 @@ export class AppController extends React.Component<Record<string, never>, AppSta
       void Promise.resolve(this.catchUpSms()).then(() => {
         const hasReview = this.state.tx.some(t => needsReview(t, Date.now()));
         this.go(hasReview ? "txns" : "insights", hasReview ? {
-          txFilter: "review", txCategories: [], txSources: [], txSpending: "all",
+          txCategories: [], txSources: [], txSpending: "all",
           txQuery: "", txRange: "month", txFrom: null, txTo: null
         } : undefined);
       });
@@ -84,7 +84,7 @@ export class AppController extends React.Component<Record<string, never>, AppSta
       // already-filed spend. Don't send those to Needs review when identity is
       // ambiguous or catch-up has not produced a matching row yet.
       this.go("txns", {
-        txFilter: "all", txCategories: [], txSources: [], txSpending: "all",
+        txCategories: [], txSources: [], txSpending: "all",
         txQuery: "", txRange: "month", txFrom: null, txTo: null
       });
     });
@@ -189,7 +189,7 @@ export class AppController extends React.Component<Record<string, never>, AppSta
   importData = async (file: Blob | undefined) => {
     const s = this.state, np = s.lang === "NP";
     if (!file) return;
-    if (s.user || s.setupComplete || s.tx.length) { this.flash(np ? "यो फोनमा पहिले नै डेटा छ" : "This phone already has Thaili data, so nothing was restored"); return; }
+    if (s.setupComplete) { this.flash(np ? "यो फोनमा पहिले नै डेटा छ" : "This phone already has Thaili data, so nothing was restored"); return; }
     try {
       const pouch = await decodeBackup(await file.text());
       this.stack = [];
@@ -256,6 +256,7 @@ export class AppController extends React.Component<Record<string, never>, AppSta
       if (this.state.appLock && !this.authing) this.patch({ locked: true });
       return;
     }
+    if (this.state.locked && !this.authing) this.unlock();
     this.refreshCalendar();
     this.refreshPerms();
     void this.discovery.refresh(true);
@@ -312,6 +313,7 @@ export class AppController extends React.Component<Record<string, never>, AppSta
           return;
         }
         captureNotifications(this.state.notifMode !== "Off");
+        if (this.state.locked && document.visibilityState === "visible") this.unlock();
         if (this.pendingOpen) { this.openFromNotification(this.pendingOpen); this.pendingOpen = null; }
         else this.catchUpSms();
       };
@@ -349,7 +351,9 @@ export class AppController extends React.Component<Record<string, never>, AppSta
     });
   }
   componentDidUpdate(_: Record<string, never>, prev: AppState) {
-    if (this.saving && prev.loaded) save(prev, this.state);
+    // Setup stays in memory until the user finishes the baseline step. A half-finished
+    // setup must not become a saved ledger that blocks restoring a backup.
+    if (this.saving && prev.loaded && this.state.setupComplete) save(prev, this.state);
     const n = this.state;
     if (n.loaded && (prev.sources !== n.sources || prev.smsBanks !== n.smsBanks || prev.smsSenders !== n.smsSenders || prev.rules !== n.rules || prev.notifMode !== n.notifMode || prev.moneyApps !== n.moneyApps || prev.setupComplete !== n.setupComplete || !prev.loaded)) this.syncCapture();
     if (n.loaded && (prev.notifMode !== n.notifMode || prev.setupComplete !== n.setupComplete || !prev.loaded)) {

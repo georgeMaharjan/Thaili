@@ -40,6 +40,37 @@ const RangeScreen = ({ v, title, children }: { v: V; title: ReactNode; children:
   </div>
 );
 
+const SpendingPatterns = ({ v }: { v: V }) => {
+  const points = v.spendingTrend.map((d,i) => ({ x: 18 + i * (264 / Math.max(v.spendingTrend.length - 1, 1)), y: 92 - parseFloat(d.height) * 0.55 }));
+  const curve = points.map((p,i) => {
+    if (i === 0) return `M ${p.x} ${p.y}`;
+    const prev = points[i - 1], mid = (prev.x + p.x) / 2;
+    return `Q ${mid} ${prev.y} ${mid} ${(prev.y + p.y) / 2} T ${p.x} ${p.y}`;
+  }).join(" ");
+  return <Section title="Spending patterns" className="gap-4">
+    <div className="flex flex-col gap-3">
+      <span className="text-[14px] font-semibold text-ink-2">Spending over time</span>
+      <p className="text-[12px] text-ink-3">{v.trendCaption}</p>
+      <div role="img" aria-label={v.trendSummary}>
+        <svg viewBox="0 0 300 112" preserveAspectRatio="none" className="h-[128px] w-full" aria-hidden="true">
+          {v.spendingTrend.map((_,i: number) => <line key={`grid-${i}`} x1={18 + i * (264 / Math.max(v.spendingTrend.length - 1, 1))} x2={18 + i * (264 / Math.max(v.spendingTrend.length - 1, 1))} y1="28" y2="94" stroke="var(--line)" strokeDasharray="2 4" />)}
+          <path d={curve} fill="none" stroke="var(--navy)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          {v.spendingTrend.map((d,i: number) => { const {x,y}=points[i]; return <g key={i}><circle cx={x} cy={y} r="4" fill="var(--navy)" /><text x={x} y="16" textAnchor="middle" fill="var(--ink2)" fontSize="10">{d.value}</text></g>; })}
+        </svg>
+        <div className="grid gap-1" style={{gridTemplateColumns:`repeat(${v.spendingTrend.length},minmax(0,1fr))`}}>{v.spendingTrend.map((d,i: number) => <span key={i} className="min-w-0 truncate text-center text-[12px] text-ink-3">{d.label}</span>)}</div>
+      </div>
+    </div>
+    <button onClick={v.toLeaks} className="press flex flex-col gap-2 rounded-2xl bg-tint-w p-4 text-left">
+      <span className="flex w-full items-center justify-between gap-2"><span className="text-[15px] font-semibold">Optional spending</span><Chevron /></span><span className="font-display text-[28px] font-bold tabular-nums">{v.leakAmtLabel}</span><span className="text-[12px] leading-normal text-ink-2">One-third less could leave {v.leakCutLabel} more.</span>
+    </button>
+    <div className="flex flex-col gap-3">
+      <span className="text-[14px] font-semibold text-ink-2">{v.whereTitle}</span>
+      <div className="flex h-[10px] gap-0.5 overflow-hidden rounded-[5px] bg-bar-track">{v.splitRows.map((g, i: number) => <div key={i} className="h-full" style={{ width: g.width, background: g.color }} />)}</div>
+      <div className="grid grid-cols-3 gap-3">{v.splitRows.map((g, i: number) => <div key={i} className="flex min-w-0 flex-col gap-0.5"><span className={cx(NUM, "text-[28px] font-extrabold leading-[1.1]")}>{g.pct}</span><span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-2"><Dot color={g.color} />{g.label}</span></div>)}</div>
+    </div>
+  </Section>;
+};
+
 export function Insights({ v }: { v: V }) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -60,9 +91,13 @@ export function Insights({ v }: { v: V }) {
               </Stat>
             </button>
           </div>
-          <div className="mt-2 border-t border-line pt-3"><span className="text-[12px] text-ink-3">{v.keptHeadLabel}</span><p className="font-display text-[22px] font-bold" style={{color:v.keptFg}}>Rs {v.keptBig}</p><span className="text-[13px] text-ink-2">{v.keptSentence}</span></div>
+          <div className="mt-2 border-t border-line pt-3"><span className="text-[12px] text-ink-3">{v.keptHeadLabel}</span><p className="font-display text-[22px] font-bold" style={{color:v.keptFg}}>Rs {v.keptBig}</p></div>
           <span className="text-[12px] text-ink-3">Transfers between your accounts are excluded.</span>
         </div>
+
+        {!!v.debtRecords.length && <button type="button" onClick={v.toDebts} className="press flex min-h-[64px] items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-left">
+          <span><strong className="block text-[14px]">Borrowed & lent</strong><span className="text-[12px] text-ink-3">View {v.debtRecords.length} records and repayments</span></span><Chevron />
+        </button>}
 
         <section className={cx("flex flex-col gap-3 rounded-2xl p-4",v.budgetOver?"bg-tint-w":"bg-tint-g")}>
           <div className="flex items-start justify-between gap-4">
@@ -75,8 +110,10 @@ export function Insights({ v }: { v: V }) {
           <div className="flex justify-between gap-3 text-[12px] tabular-nums text-ink-3"><span>Used {v.budgetSpent}</span><span>Budget {v.budgetLimit}</span></div>
         </section>
 
+        <SpendingPatterns v={v} />
+
         <Section title="Top categories">
-          {v.catRowsShown.map((c,i: number) => <button key={i} onClick={c.tap} className="press flex min-h-[56px] items-center gap-3 border-t border-line text-left"><Dot color={c.color} /><span className="min-w-0 flex-1 truncate text-[15px] font-medium">{c.label}</span><span className="text-[13px] text-ink-3">{c.count}</span><span className="font-display text-[16px] font-semibold">{c.amount}</span></button>)}
+          {v.catRowsShown.map((c,i: number) => <button key={i} onClick={c.tap} className="press flex min-h-[56px] items-center gap-3 border-t border-line text-left"><span className="flex size-[34px] flex-none items-center justify-center rounded-xl" style={{background:c.color+"20",color:c.color}}><Icon d={c.icon} size={18} /></span><span className="min-w-0 flex-1 truncate text-[15px] font-medium">{c.label}</span><span className="text-[13px] text-ink-3">{c.count}</span><span className="font-display text-[16px] font-semibold">{c.amount}</span></button>)}
           {v.catMore && <button onClick={v.toggleCatsAll} className="flex min-h-[44px] items-center text-[14px] font-semibold text-action">{v.catMoreLabel}</button>}
         </Section>
 
@@ -85,20 +122,14 @@ export function Insights({ v }: { v: V }) {
             <span className="flex items-center justify-between gap-3 text-[13px] text-ink-3">{v.savAcctLine}<Chevron /></span>
             <Hero value={v.savPotBig} fs="44px" />
           </button>
-          <div className="relative py-1.5">
-            <div className="flex h-[14px] overflow-hidden rounded-[7px] bg-bar-track">
-              <div className="h-full bg-navy" style={{ width: v.savSavedW }} />
-              <div className="h-full" style={{ width: v.savGapW, background: GAP }} />
-              <div className="h-full bg-pos" style={{ width: v.savSurW }} />
-            </div>
-            {/* the baseline marker: a tall ink tick across the bar */}
-            <div className="absolute inset-y-0 -ml-px w-[2px] rounded-xs bg-ink" style={{ left: v.baseLeft }} />
+          <div className="h-[8px] overflow-hidden rounded-full bg-bar-track" role="meter" aria-label="Savings progress toward baseline" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(parseFloat(v.savSavedW))}>
+            <div className="h-full rounded-full bg-navy transition-[width]" style={{ width: v.savSavedW }} />
           </div>
           <div className="grid grid-cols-2 gap-4 pt-3">
             <Stat label={<><span className="h-[12px] w-[2px] flex-none rounded-xs bg-ink" />Baseline</>} value={v.savBaseLabel} className="text-[22px] leading-[1.2]" />
             <div className="flex min-w-0 flex-col items-end gap-0.5">
               <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-2">
-                <span className="size-[10px] flex-none rounded-[3px]" style={{ background: v.savSurDot === "var(--warn)" ? GAP : v.savSurDot }} />{v.savSurWord}
+                <span className="size-[10px] flex-none rounded-[3px]" style={{ background: v.savSurDot }} />{v.savSurWord}
               </span>
               <span className={cx(NUM, "whitespace-nowrap text-[22px] font-extrabold leading-[1.2]")} style={{ color: v.savSurFg }}>{v.savSurLabel}</span>
             </div>
@@ -129,41 +160,10 @@ export function Insights({ v }: { v: V }) {
           )}
         </Section>
 
-        <Section title="Spending patterns" className="gap-4">
-          <div className="flex flex-col gap-3">
-            <span className="text-[14px] font-semibold text-ink-2">Spending over time</span>
-            <p className="text-[12px] text-ink-3">{v.trendCaption}</p>
-            <div className="flex h-[128px] items-end gap-2" role="img" aria-label={v.trendSummary}>
-              {v.spendingTrend.map((d,i: number) => <div key={i} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"><span className="text-[12px] tabular-nums text-ink-2">{d.value}</span><div className="flex h-[80px] w-full items-end rounded-t-md bg-surface-2"><div className="w-full rounded-t-md bg-navy" style={{height:d.height}} /></div><span className="text-[12px] text-ink-3">{d.label}</span></div>)}
-            </div>
-          </div>
-          <button onClick={v.toLeaks} className="press flex flex-col gap-2 rounded-2xl bg-tint-w p-4 text-left">
-            <span className="flex w-full items-center justify-between gap-2"><span className="text-[15px] font-semibold">Optional spending</span><Chevron /></span><span className="font-display text-[28px] font-bold tabular-nums">{v.leakAmtLabel}</span><span className="text-[12px] leading-normal text-ink-2">One-third less could leave {v.leakCutLabel} more.</span>
-          </button>
-          <div className="flex flex-col gap-3">
-            <span className="text-[14px] font-semibold text-ink-2">{v.whereTitle}</span>
-            <div className="flex h-[10px] gap-0.5 overflow-hidden rounded-[5px] bg-bar-track">
-              {v.splitRows.map((g, i: number) => <div key={i} className="h-full" style={{ width: g.width, background: g.color }} />)}
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              {v.splitRows.map((g, i: number) => (
-                <div key={i} className="flex min-w-0 flex-col gap-0.5">
-                  <span className={cx(NUM, "text-[28px] font-extrabold leading-[1.1]")}>{g.pct}</span>
-                  <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-2"><Dot color={g.color} />{g.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Section>
-
       </div>
     </div>
   );
 }
-
-// The part of the bar savings still has to fill before reaching the baseline.
-const GAP = "repeating-linear-gradient(135deg, var(--warn) 0 3px, var(--tintW) 3px 6px)";
-
 
 // Every deposit or every spend behind the Insights Income / Expenses figure.
 export function Flow({ v }: { v: V }) {

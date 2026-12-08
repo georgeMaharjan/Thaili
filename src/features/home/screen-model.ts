@@ -14,6 +14,14 @@ export type HomeScreenModel = Pick<AppViewModel,
   "addDateLabel" |
   "addDirection" |
   "addDirectionSet" |
+  "addKind" |
+  "addKindOptions" |
+  "addParty" |
+  "addPartyType" |
+  "addDebtId" |
+  "addDebtOptions" |
+  "addTransferId" |
+  "addTransferMatches" |
   "addError" |
   "addNote" |
   "addNoteType" |
@@ -34,7 +42,6 @@ export type HomeScreenModel = Pick<AppViewModel,
   "showReviewBanner" |
   "dismissReviewBanner" |
   "haveLabel" |
-  "haveMeta" |
   "homeSavingsTarget" |
   "homeBudgetAvailable" |
   "homeBudgetUsed" |
@@ -44,15 +51,15 @@ export type HomeScreenModel = Pick<AppViewModel,
   "homeBudgetRule" |
   "homeSpentCompact" |
   "homeSavingsTotal" |
-  "homeAccountsOpen" |
   "homeAccountsHeading" |
-  "homeAccountsToggleLabel" |
+  "homeAccountsOpen" |
   "homeAccountsEmpty" |
   "homeManageAccountsLabel" |
   "homeAccountsGroups" |
-  "toggleHomeAccounts" |
   "manageHomeAccounts" |
+  "toggleHomeAccounts" |
   "homeGoals" |
+  "homeDebts" |
   "noGoals" |
   "recent" |
   "reviewCount" |

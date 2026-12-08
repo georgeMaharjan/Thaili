@@ -6,16 +6,23 @@ import { rs } from "../../lib/format";
 import { checkRule, hay, words } from "../../lib/rules";
 import { evidenceFor } from "../../lib/transaction-capture";
 import { filterEntries } from "../../lib/transactions";
+import { detachLinks } from "../../lib/transactions";
 import type { ViewContext } from "../context";
-export function transactionsViewModel(app: Pick<AppController, "patch" | "back" | "transactions" | "go">, context: Pick<ViewContext, "s" | "MONTH_KEY" | "dayOf" | "bsLabel" | "bsDay" | "adLabel" | "np" | "allCats" | "incomeCats" | "clabel" | "cats" | "detail" | "srcOf" | "chip" | "isEss" | "catDot" | "filterContext" | "appliedFilters" | "filtered" | "draftFilters" | "previewFilters" | "previewRows" | "filteredTotals" | "rows" | "calY" | "calM" | "calDays" | "offOf" | "calLo" | "calHi" | "fit" | "debitCount" | "autoFiled">) {
+export function transactionsViewModel(app: Pick<AppController, "patch" | "back" | "transactions" | "go" | "openDetail">, context: Pick<ViewContext, "s" | "MONTH_KEY" | "dayOf" | "bsLabel" | "bsDay" | "adLabel" | "np" | "allCats" | "incomeCats" | "clabel" | "cats" | "detail" | "srcOf" | "chip" | "isEss" | "catDot" | "filterContext" | "appliedFilters" | "filtered" | "draftFilters" | "previewFilters" | "previewRows" | "filteredTotals" | "rows" | "calY" | "calM" | "calDays" | "offOf" | "calLo" | "calHi" | "fit" | "debitCount" | "autoFiled">) {
   const { s, MONTH_KEY, dayOf, bsLabel, bsDay, adLabel, np, allCats, incomeCats, clabel, cats, detail, srcOf, chip, isEss, catDot, filterContext, appliedFilters, filtered, draftFilters, previewFilters, previewRows, filteredTotals, rows, calY, calM, calDays, offOf, calLo, calHi, fit, debitCount, autoFiled } = context;
   const detailPrimary = primaryOf(detail);
+  const pairedTransfer = detail.pairedTransferId ? s.tx.find(t => t.id === detail.pairedTransferId) : undefined;
+  const detailTransferMatches = detailPrimary === "Transfer"
+    ? s.tx.filter(t => t.id !== detail.id && t.src !== detail.src && primaryOf(t) === "Transfer" && !t.pairedTransferId && Math.abs(t.amt - detail.amt) <= 10)
+    : (detailPrimary === "Income" || detailPrimary === "Expense")
+      ? s.tx.filter(t => t.id !== detail.id && t.src !== detail.src && (t.dir === "credit" || t.dir === "debit") && t.dir !== detail.dir && (primaryOf(t) === "Income" || primaryOf(t) === "Expense") && !t.pairedTransferId && Math.abs(t.amt - detail.amt) <= 10)
+      : [];
   const sourceFacetRows = filterEntries(s.tx, { ...previewFilters, sources: [] }, filterContext);
   const categoryFacetRows = filterEntries(s.tx, { ...previewFilters, categories: [] }, filterContext);
   const sourceCounts = new Map<string, number>(), categoryCounts = new Map<string, number>();
   sourceFacetRows.forEach(t => sourceCounts.set(t.src, (sourceCounts.get(t.src) || 0) + 1));
   categoryFacetRows.forEach(t => {
-    const key = t.dir === "transfer" ? "transfer" : t.cat || "uncategorised";
+    const key = primaryOf(t) === "Transfer" ? "transfer" : t.cat || "uncategorised";
     categoryCounts.set(key, (categoryCounts.get(key) || 0) + 1);
   });
   const usedCategories = new Set(s.tx.map(t => t.cat).filter((key): key is string => !!key));
@@ -29,25 +36,23 @@ export function transactionsViewModel(app: Pick<AppController, "patch" | "back" 
     txTotals: { income: rs(filteredTotals.income), expenses: rs(filteredTotals.expenses) },
     txRange: s.txRange,
     txRangeSet: (e: { target: { value: string } }) => e.target.value === "custom" ? app.patch({ calOpen: true, calA: s.txFrom, calB: s.txTo }) : app.patch({ txRange: e.target.value }),
-    txFilterCount: s.txCategories.length + s.txSources.length + (s.txSpending !== "all" ? 1 : 0) + (s.txFilter === "review" ? 1 : 0),
-    txFilterSummary: [s.txSpending !== "all" ? (s.txSpending === "essential" ? "Essential" : "Optional") : "", s.txCategories.length ? s.txCategories.length + (s.txCategories.length === 1 ? " category" : " categories") : "", s.txSources.length ? s.txSources.length + (s.txSources.length === 1 ? " source" : " sources") : "", s.txFilter === "review" ? "Needs review" : ""].filter(Boolean).join(" · "),
-    txReset: () => app.patch({ txQuery: "", txCategories: [], txSources: [], txSpending: "all", txFilter: "all", txRange: "month" }),
+    txFilterCount: s.txCategories.length + s.txSources.length + (s.txSpending !== "all" ? 1 : 0),
+    txFilterSummary: [s.txSpending !== "all" ? (s.txSpending === "essential" ? "Essential" : "Optional") : "", s.txCategories.length ? s.txCategories.length + (s.txCategories.length === 1 ? " category" : " categories") : "", s.txSources.length ? s.txSources.length + (s.txSources.length === 1 ? " source" : " sources") : ""].filter(Boolean).join(" · "),
+    txReset: () => app.patch({ txQuery: "", txCategories: [], txSources: [], txSpending: "all", txRange: "month" }),
     filtersOpen: s.filtersOpen,
     filtersShow: () => app.patch({ filtersOpen: true, filterDraft: { ...appliedFilters, categories: [...s.txCategories], sources: [...s.txSources] } }),
     filtersClose: () => app.patch({ filtersOpen: false, filterDraft: null }),
     filterSpending: draftFilters.spending,
     filterSpendingSet: (value: string) => app.patch({ filterDraft: { ...draftFilters, spending: value } }),
-    filterReview: draftFilters.review,
-    filterReviewSet: () => app.patch({ filterDraft: { ...draftFilters, review: !draftFilters.review } }),
-    filterSources: s.sources.map(a => ({ key: a.key, label: a.name, selected: (draftFilters.sources || []).includes(a.key), count: sourceCounts.get(a.key) || 0, tap: () => toggleFilter("sources", a.key) })),
+    filterSources: s.sources.map(a => ({ key: a.key, label: a.name, account: a, selected: (draftFilters.sources || []).includes(a.key), count: sourceCounts.get(a.key) || 0, tap: () => toggleFilter("sources", a.key) })),
     filterCategories: allCats.concat(incomeCats).filter(c => s.picked.includes(c.key) || usedCategories.has(c.key) || draftFilters.categories.includes(c.key)).concat([{ key: "uncategorised", label: "Uncategorised" }, { key: "transfer", label: "Transfers" }]).map(c => ({
-      key: c.key, label: c.label, selected: draftFilters.categories.includes(c.key),
+      key: c.key, label: c.label, selected: draftFilters.categories.includes(c.key), icon: c.key === "transfer" ? SI.xfer : c.key === "uncategorised" ? SI.ask : categoryIcon(c), color: c.key === "transfer" ? "var(--navy)" : c.key === "uncategorised" ? "var(--uncat)" : categoryColor(c),
       count: categoryCounts.get(c.key) || 0,
       tap: () => toggleFilter("categories", c.key),
     })),
     filterResultCount: previewRows.length,
-    filtersReset: () => app.patch({ filterDraft: { ...draftFilters, categories: [], sources: [], spending: "all", review: false } }),
-    filtersApply: () => app.patch({ txCategories: draftFilters.categories, txSources: draftFilters.sources || [], txSpending: draftFilters.spending, txFilter: draftFilters.review ? "review" : "all", filtersOpen: false, filterDraft: null }),
+    filtersReset: () => app.patch({ filterDraft: { ...draftFilters, categories: [], sources: [], spending: "all" } }),
+    filtersApply: () => app.patch({ txCategories: draftFilters.categories, txSources: draftFilters.sources || [], txSpending: draftFilters.spending, filtersOpen: false, filterDraft: null }),
     dateChips: [["today", "Today"], ["week", "Week"], ["month", "Month"],
     ["custom", s.txRange !== "custom" ? "Custom" : s.txFrom === s.txTo ? bsDay(s.txFrom ?? 0) : bsDay(s.txFrom ?? 0) + " – " + bsDay(s.txTo ?? 0)]
     ].map(([k, label]) => {
@@ -107,13 +112,41 @@ export function transactionsViewModel(app: Pick<AppController, "patch" | "back" 
     calCtaBg: s.calA !== null ? "var(--action)" : "var(--surface2)",
     calCtaFg: s.calA !== null ? "var(--onAction)" : "var(--ink3)",
     calApply: () => { if (s.calA === null) return; app.patch({ txRange: "custom", txFrom: calLo, txTo: calHi, calOpen: false }); },
-    detailAmount: (detail.dir === "credit" ? "+" : detail.dir === "transfer" ? "→ " : "−") + rs(detail.amt),
-    detailKindLabel: detail.dir === "credit" ? "Money in" : detail.dir === "transfer" ? "Money moved" : "Money out",
+    detailAmount: detailPrimary === "Transfer" ? "→ " + rs(detail.amt) : (detail.dir === "credit" ? "+" : "−") + rs(detail.amt),
+    detailKindLabel: detailPrimary === "Transfer" ? "Money moved" : detailPrimary === "Loan" ? (detail.debtId === detail.id ? "Borrowed money" : "Pay back") : detailPrimary === "Lend" ? (detail.debtId === detail.id ? "Money lent" : "Money returned") : detail.dir === "credit" ? "Money in" : "Money out",
     typeEditOpen: s.typeEditOpen,
-    typeEditClose: () => app.patch({ typeEditOpen: false }),
-    typeOptions: (["Income", "Expense", "Loan", "Lend", "Transfer"] as const).map(type => ({ type, selected: detailPrimary === type, tap: () => { app.patch({ tx: s.tx.map(t => t.id === detail.id ? { ...t, primary: type } : t), typeEditOpen: false }); } })),
-    detailKindIcon: detail.dir === "credit" ? SI.inA : detail.dir === "transfer" ? SI.xfer : SI.outA,
-    detailFg: detail.dir === "credit" ? "var(--pos)" : detail.dir === "transfer" ? "var(--navy)" : "var(--ink)",
+    typeEditClose: () => app.patch({ typeEditOpen: false, typeTransferForId: null, typePartyMode: false, typePartyDraft: "" }),
+    typeTransferMode: s.typeTransferForId === detail.id,
+    typePartyMode: s.typePartyMode,
+    typePartyLabel: detail.dir === "credit" ? "Borrowed from" : "Lent to",
+    typePartyDraft: s.typePartyDraft,
+    typePartyDraftType: (e: { target: { value: string } }) => app.patch({ typePartyDraft: e.target.value.slice(0, 60) }),
+    typePartySave: () => {
+      const party = s.typePartyDraft.trim().replace(/\s+/g, " ");
+      if (!party) return;
+      const type = detail.dir === "credit" ? "Loan" as const : "Lend" as const;
+      app.patch({ tx: (detail.debtId === detail.id ? s.tx : detachLinks(s.tx, detail.id)).map(t => t.id === detail.id ? { ...t, primary: type, party, debtId: t.id, cat: null, pairedTransferId: null } : t), typeEditOpen: false, typePartyMode: false, typePartyDraft: "", typeTransferForId: null });
+    },
+    typePartyCancel: () => app.patch({ typePartyMode: false, typePartyDraft: "" }),
+    typeTransferMatches: detailTransferMatches.map(t => ({ id: t.id, label: t.m + " · Rs " + t.amt.toLocaleString() + " · " + srcOf(t.src).name, tap: () => {
+      app.patch({ tx: detachLinks(s.tx, detail.id).map(x => x.id === detail.id ? { ...x, primary: "Transfer" as const, cat: null, party: null, debtId: null, pairedTransferId: t.id } : x.id === t.id ? { ...x, primary: "Transfer" as const, cat: null, pairedTransferId: detail.id } : x), typeEditOpen: false, typeTransferForId: null });
+    } })),
+    typeOptions: (detail.dir === "credit" ? [
+      { type: "Income", label: "Income", icon: SI.inA, selected: detailPrimary === "Income" },
+      { type: "Loan", label: "Borrowed money", icon: SI.inA, selected: detailPrimary === "Loan" },
+      { type: "Transfer", label: "Transfer", icon: SI.xfer, selected: detailPrimary === "Transfer" },
+    ] : [
+      { type: "Expense", label: "Expense", icon: SI.outA, selected: detailPrimary === "Expense" },
+      { type: "Lend", label: "Money lent", icon: SI.outA, selected: detailPrimary === "Lend" },
+      { type: "Transfer", label: "Transfer", icon: SI.xfer, selected: detailPrimary === "Transfer" },
+    ]).map(option => ({ ...option, tap: () => {
+      if (option.type === "Transfer") { app.patch({ typeTransferForId: detail.id, typePartyMode: false }); return; }
+      if (option.type === "Loan" || option.type === "Lend") { app.patch({ typePartyMode: true, typePartyDraft: detail.party || "", typeTransferForId: null }); return; }
+      const type = option.type as "Income" | "Expense";
+      app.patch({ tx: detachLinks(s.tx, detail.id).map(t => t.id === detail.id ? { ...t, primary: type, party: null, debtId: null, pairedTransferId: null, cat: null } : t), typeEditOpen: false, typeTransferForId: null, typePartyMode: false, typePartyDraft: "" });
+    } })),
+    detailKindIcon: detailPrimary === "Transfer" ? SI.xfer : detail.dir === "credit" ? SI.inA : SI.outA,
+    detailFg: detailPrimary === "Transfer" ? "var(--navy)" : detail.dir === "credit" ? "var(--pos)" : "var(--ink)",
     detailMerchant: detail.m,
     detailFs: fit(rs(detail.amt).length + 1, 44, 10, 24),
     detailBack: app.back,
@@ -125,11 +158,11 @@ export function transactionsViewModel(app: Pick<AppController, "patch" | "back" 
       });
     }),
     detailCategoryNew: () => app.go("cats", { catsMode: "edit", catsFrom: "detail", newCatIn: detail.dir === "credit" }),
-    detailShowCats: detail.dir !== "transfer" && s.editing,
+    detailShowCats: (detailPrimary === "Income" || detailPrimary === "Expense") && s.editing,
     detailEditClose: () => app.patch({ editing: false }),
     detailDate: bsLabel(detail.off),
     detailAccount: srcOf(detail.src).name,
-    detailCatsTitle: detail.dir === "credit" ? "Income category" : "Expense category",
+    detailCatsTitle: detailPrimary === "Income" ? "Income category" : "Expense category",
     detailAuto: !!detail.auto,
     detailAutoLine: detail.auto ? "“" + detail.auto + "” in the message means " + clabel(detail.cat) + ". Filed without asking." : "",
     detailAutoDrop: () => {
@@ -160,9 +193,10 @@ export function transactionsViewModel(app: Pick<AppController, "patch" | "back" 
     })),
     rulesEmpty: s.rules.length === 0,
     detailFields: [
-      { label: "Transaction type", value: detailPrimary, fg: "var(--ink)", action: "Change", tap: () => app.patch({ typeEditOpen: true }) },
-      ...(detail.dir === "transfer" ? [] : [{ label: "Category", value: detail.cat ? clabel(detail.cat) : "Not set", fg: detail.cat ? "var(--ink)" : "var(--uncat)", action: s.editing ? "" : "Change", tap: () => app.patch({ editing: true, toast: null }) }]),
+      { label: "Transaction type", value: detailPrimary === "Transfer" ? "Money moved" : detailPrimary === "Loan" ? (detail.debtId === detail.id ? "Borrowed money" : "Pay back") : detailPrimary === "Lend" ? (detail.debtId === detail.id ? "Money lent" : "Money returned") : detail.dir === "credit" ? "Income" : "Expense", fg: "var(--ink)", action: "Change", tap: () => app.patch({ typeEditOpen: true }) },
+      ...(detailPrimary === "Transfer" || detailPrimary === "Loan" || detailPrimary === "Lend" ? [] : [{ label: detailPrimary === "Income" ? "Income category" : "Expense category", value: detail.cat ? clabel(detail.cat) : "Not set", fg: detail.cat ? "var(--ink)" : "var(--uncat)", action: s.editing ? "" : "Change", tap: () => app.patch({ editing: true, toast: null }) }]),
       { label: "Account", value: srcOf(detail.src).name, fg: "var(--ink)" },
+      ...(pairedTransfer ? [{ label: "Linked transfer", value: pairedTransfer.m + " · " + rs(pairedTransfer.amt) + " · " + srcOf(pairedTransfer.src).name, fg: "var(--navy)", action: "Open", tap: () => app.openDetail(pairedTransfer.id, s.from === "detail" ? "txns" : s.from) }] : []),
       ...(detail.to ? [{ label: "To account", value: srcOf(detail.to).name, fg: "var(--ink)" }] : []),
       { label: "Date", value: bsLabel(detail.off) + " · " + detail.time, fg: "var(--ink)" },
       { label: "Gregorian", value: adLabel(detail.off) + " · " + WD_FULL[dayOf(detail.off).getDay()], fg: "var(--ink3)" },

@@ -1,15 +1,16 @@
 import { P } from "@/components/ui";
-import { categoryColor, categoryIcon, newId, now } from "../../application/config";
+import { categoryColor, categoryIcon, newId, now, SI } from "../../application/config";
+import type { AddKind } from "../../application/state";
 import type { AppController } from "../../application/controller";
 import { dated, npDigits } from "../../lib/bs";
 import { balHero, fmt, rs } from "../../lib/format";
-import { manualEntry } from "../../lib/transactions";
+import { debtRecords, manualEntry } from "../../lib/transactions";
 import type { ViewContext } from "../context";
 
 export function homeViewModel(app: Pick<AppController, "go" | "back" | "transactions" | "patch" | "flash" | "openDetail" | "adding">, context: Pick<ViewContext, "s" | "TODAY_BS" | "MONTH_EN" | "MONTH_NP" | "bsLabel" | "dayLabel" | "spent" | "remaining" | "overspent" | "targetPctNum" | "np" | "cats" | "incomeCats" | "review" | "card" | "srcOf" | "acctGroups" | "chip" | "catDot" | "txCard" | "addCategories" | "entryError" | "alloc" | "floorShort">) {
-  const { s, TODAY_BS, MONTH_EN, MONTH_NP, bsLabel, dayLabel, spent, remaining, overspent, targetPctNum, np, cats, incomeCats, review, card, srcOf, acctGroups, chip, catDot, txCard, addCategories, entryError, alloc, floorShort } = context;
+  const { s, TODAY_BS, MONTH_EN, MONTH_NP, bsLabel, dayLabel, spent, remaining, overspent, targetPctNum, np, cats, incomeCats, review, card, srcOf, acctGroups, chip, txCard, addCategories, entryError, alloc, floorShort } = context;
   return {
-    toTxns: () => app.go("txns", { txFilter: "all" }),
+    toTxns: () => app.go("txns"),
     toGoal: () => app.go("goals", { goalsFrom: s.screen }),
     toReviewStack: () => app.go("stack", { stackIdx: 0 }),
     bsMonth: np ? MONTH_NP + " " + npDigits(TODAY_BS.y) : MONTH_EN + " " + TODAY_BS.y,
@@ -26,18 +27,16 @@ export function homeViewModel(app: Pick<AppController, "go" | "back" | "transact
       ? s.expenseGoalMode === "percent" ? s.expenseGoalValue + "% of monthly income" : "Fixed monthly limit"
       : "Income after your monthly savings target",
     toBudget: () => app.go("budget"),
-    haveMeta: np ? s.sources.length + " खाताको जम्मा" : "Across " + s.sources.length + (s.sources.length === 1 ? " account" : " accounts"),
-    homeAccountsOpen: s.homeAccountsOpen,
     homeAccountsHeading: np ? "खाताहरू" : "Accounts",
-    homeAccountsToggleLabel: s.homeAccountsOpen ? (np ? "खाता लुकाउनुहोस्" : "Hide accounts") : (np ? "खाता हेर्नुहोस्" : "Show accounts"),
+    homeAccountsOpen: s.homeAccountsOpen,
     homeAccountsEmpty: np ? "अहिलेसम्म कुनै खाता छैन" : "No accounts yet",
     homeManageAccountsLabel: np ? "खाता व्यवस्थापन" : "Manage accounts",
     homeAccountsGroups: [...acctGroups].sort((a, b) => Number(b.key === "savings") - Number(a.key === "savings")).map(group => ({
       key: group.key, label: group.label,
       rows: group.rows.map(account => ({ ...account, tap: () => app.go("source-detail", { srcKey: account.key, srcFrom: "home" }) }))
     })),
-    toggleHomeAccounts: () => app.patch({ homeAccountsOpen: !s.homeAccountsOpen }),
     manageHomeAccounts: () => app.go("accounts"),
+    toggleHomeAccounts: () => app.patch({ homeAccountsOpen: !s.homeAccountsOpen }),
     floorPending: floorShort > 0,
     floorLine: np ? "बचत आधार " + rs(s.savingsGoal) + " पुगेपछि लक्ष्य भरिन थाल्छन् · " + rs(floorShort) + " बाँकी"
       : "Goals start filling once savings clear the " + rs(s.savingsGoal) + " baseline · " + rs(floorShort) + " to go",
@@ -50,6 +49,14 @@ export function homeViewModel(app: Pick<AppController, "go" | "back" | "transact
         tap: () => app.go("goals", { goalsFrom: "home" })
       };
     }),
+    homeDebts: debtRecords(s.tx).map(d => ({
+      id: d.id, party: d.party, kind: d.kind,
+      kindLabel: d.kind === "Loan" ? (np ? "ऋण लिएको · " : "Borrowed from ") : (np ? "ऋण दिएको · " : "Lent to "),
+      principal: rs(d.principal), paid: rs(d.paid), remaining: rs(d.remaining),
+      progress: Math.min(100, Math.round(d.paid / Math.max(d.principal, 1) * 100)) + "%",
+      status: d.remaining === 0 ? (np ? "चुक्ता" : "Settled") : rs(d.remaining) + (np ? " बाँकी" : " left"),
+      tap: () => app.go("debts", { debtExpandedId: d.id })
+    })),
     recent: s.tx.slice(0, 4).map(txCard("home")),
     stackProgress: review.length ? (Math.min(s.stackIdx + 1, review.length) + " of " + review.length) : "All clear",
     stackHasCard: !!card && review.length > 0,
@@ -58,11 +65,30 @@ export function homeViewModel(app: Pick<AppController, "go" | "back" | "transact
     cardAmount: card ? "−" + rs(card.amt) : "",
     cardMerchant: card ? card.m : "",
     cardMeta: card ? (dayLabel(card.off) + " · " + card.time + " · " + srcOf(card.src).name) : "",
-    cardCats: cats.map(c => Object.assign(chip(c.label, !!(card && card.cat === c.key), () => card && app.transactions.setCat(card.id, c.key, c.label)), { dot: card && card.cat === c.key ? "var(--canvas)" : catDot(c.key) })),
+    cardCats: cats.map(c => {
+      const color = categoryColor(c), selected = !!(card && card.cat === c.key);
+      return Object.assign(chip(c.label, selected, () => card && app.transactions.setCat(card.id, c.key, c.label)), {
+        icon: categoryIcon(c), iconFg: color, bg: selected ? color + "20" : "var(--surface2)",
+        fg: "var(--ink)", border: selected ? color : "var(--line)"
+      });
+    }),
     cardSkip: () => app.patch({ stackIdx: s.stackIdx + 1, toast: null }),
     cardOpen: () => card && app.openDetail(card.id, "stack", true),
     addDirection: s.addDir,
     addDirectionSet: (dir: "credit" | "debit") => app.patch({ addDir: dir, addCat: (dir === "credit" ? incomeCats : cats)[0]?.key || "", addError: "" }),
+    addKind: s.addKind,
+    addKindOptions: (["Expense", "Income", "Loan", "Lend", "Loan repayment", "Lend repayment", "Transfer"] as AddKind[]).filter(kind => kind !== "Loan repayment" || debtRecords(s.tx).some(d => d.kind === "Loan" && d.remaining > 0)).filter(kind => kind !== "Lend repayment" || debtRecords(s.tx).some(d => d.kind === "Lend" && d.remaining > 0)).map(kind => ({ label: kind === "Loan" ? "Borrowed money" : kind === "Lend" ? "Money lent" : kind === "Loan repayment" ? "Pay back" : kind === "Lend repayment" ? "Money returned" : kind, icon: kind === "Expense" ? SI.outA : kind === "Income" ? SI.inA : kind === "Loan" ? SI.inA : kind === "Lend" ? SI.outA : kind === "Loan repayment" ? SI.outA : kind === "Lend repayment" ? SI.inA : SI.xfer, selected: s.addKind === kind, tap: () => {
+      const dir = kind === "Income" || kind === "Loan" || kind === "Lend repayment" || (kind === "Transfer" && s.addDir === "credit") ? "credit" : "debit";
+      const debtKind = kind === "Loan repayment" ? "Loan" : kind === "Lend repayment" ? "Lend" : null;
+      const debt = debtKind ? debtRecords(s.tx).find(d => d.kind === debtKind && d.remaining > 0) : null;
+      app.patch({ addKind: kind, addDir: dir, addCat: (kind === "Income" ? incomeCats : cats)[0]?.key || "", addParty: "", addDebtId: debt?.id || null, addTransferId: null, addError: "" });
+    } })),
+    addParty: s.addParty,
+    addPartyType: (e: { target: { value: string } }) => app.patch({ addParty: e.target.value.slice(0, 60), addError: "" }),
+    addDebtId: s.addDebtId,
+    addDebtOptions: debtRecords(s.tx).filter(d => d.remaining > 0 && d.kind === (s.addKind === "Loan repayment" ? "Loan" : "Lend")).map(d => ({ id: d.id, label: d.party + " · Rs " + d.principal.toLocaleString() + " started " + new Date(d.transactions[0]?.at || "").toLocaleDateString() + " · Rs " + d.remaining.toLocaleString() + " remaining", selected: s.addDebtId === d.id, tap: () => app.patch({ addDebtId: d.id, addError: "" }) })),
+    addTransferMatches: s.addEntry ? s.tx.filter(t => (t.primary === "Income" || t.primary === "Expense" || !t.primary) && t.dir !== "transfer" && t.dir !== s.addDir && t.src !== s.addSrc && !t.pairedTransferId && Math.abs(t.amt - Number(s.addEntry)) <= 10).map(t => ({ id: t.id, label: t.m + " · Rs " + t.amt.toLocaleString() + " · " + (s.sources.find(a => a.key === t.src)?.name || t.src), selected: s.addTransferId === t.id, tap: () => app.patch({ addTransferId: t.id, addError: "" }) })) : [],
+    addTransferId: s.addTransferId,
     addAmount: s.addEntry,
     addAmountType: (e: { target: { value: string } }) => { const value = e.target.value.replace(/,/g, ""); if (/^\d{0,9}(\.\d{0,2})?$/.test(value)) app.patch({ addEntry: value, addError: "" }); },
     addCategoryOptions: addCategories.map(c => {
@@ -73,7 +99,7 @@ export function homeViewModel(app: Pick<AppController, "go" | "back" | "transact
         bg: selected ? color + "20" : "var(--surface2)", fg: "var(--ink)", border: selected ? color : "var(--line)", iconFg: color
       });
     }),
-    addCategoryNew: () => app.go("cats", { catsMode: "edit", catsFrom: "add", newCatIn: s.addDir === "credit" }),
+    addCategoryNew: () => app.go("cats", { catsMode: "edit", catsFrom: "add", newCatIn: s.addKind === "Income" }),
     addAccount: s.addSrc,
     addAccounts: s.sources,
     addAccountSet: (e: { target: { value: string } }) => app.patch({ addSrc: e.target.value, addError: "" }),
@@ -82,18 +108,28 @@ export function homeViewModel(app: Pick<AppController, "go" | "back" | "transact
     addDateLabel: bsLabel(0),
     addError: s.addError,
     addReady: !entryError,
-    addCta: s.addDir === "credit" ? "Save income" : "Save expense",
+    addCta: s.addKind === "Transfer" ? "Link transfer" : s.addKind === "Loan repayment" ? "Record payment" : s.addKind === "Lend repayment" ? "Record return" : s.addKind === "Loan" ? "Record borrowed money" : s.addKind === "Lend" ? "Record money lent" : s.addKind === "Income" ? "Save income" : "Save expense",
     addCancel: app.back,
     commitAdd: () => {
       if (app.adding) return;
       try {
-        const entry = dated(manualEntry({ amount: s.addEntry, direction: s.addDir, category: s.addCat, account: s.addSrc, note: s.addNote }, s.sources, addCategories, now(), newId()));
-        entry.added = entry.at;
+        if (entryError) throw new Error(entryError);
+        const id = newId(), at = now(), note = s.addNote.trim().slice(0, 80);
+        const debt = debtRecords(s.tx).find(d => d.id === s.addDebtId);
+        const matched = s.tx.find(t => t.id === s.addTransferId);
+        let entry = s.addKind === "Income" || s.addKind === "Expense"
+          ? manualEntry({ amount: s.addEntry, direction: s.addDir, category: s.addCat, account: s.addSrc, note }, s.sources, addCategories, at, id)
+          : { id, at, amt: Number(s.addEntry), dir: s.addDir, primary: s.addKind === "Loan repayment" ? "Loan" as const : s.addKind === "Lend repayment" ? "Lend" as const : s.addKind === "Loan" || s.addKind === "Lend" ? s.addKind : "Transfer" as const, src: s.addSrc, ch: "Manual" as const, m: s.addKind === "Loan" || s.addKind === "Lend" ? s.addParty.trim() : debt ? debt.party + " · repayment" : matched ? "Transfer · " + matched.m : "Transfer", rem: note || null, party: s.addKind === "Loan" || s.addKind === "Lend" ? s.addParty.trim() : debt?.party || null, ...(s.addKind === "Loan" || s.addKind === "Lend" ? { debtId: id } : debt ? { debtId: debt.id } : matched ? { pairedTransferId: matched.id, cat: null } : {}) };
+        if (matched) entry = { ...entry, pairedTransferId: matched.id, cat: null };
+        if (debt) entry = { ...entry, debtId: debt.id, primary: debt.kind, party: debt.party };
+        const savedEntry = dated(entry);
+        savedEntry.added = savedEntry.at;
         app.adding = true;
         const prev = s.tx;
-        app.patch({ tx: [entry].concat(prev), addEntry: "", addNote: "", addError: "" }, () => {
+        const tx = matched ? prev.map(t => t.id === matched.id ? { ...t, primary: "Transfer" as const, cat: null, pairedTransferId: id } : t) : prev;
+        app.patch({ tx: [savedEntry].concat(tx), addEntry: "", addNote: "", addParty: "", addTransferId: null, addDebtId: null, addError: "" }, () => {
           app.back(); app.adding = false;
-          app.flash((entry.dir === "credit" ? "Income" : "Expense") + " saved · " + rs(entry.amt), { tx: prev });
+          app.flash((savedEntry.primary || (savedEntry.dir === "credit" ? "Income" : "Expense")) + " saved · " + rs(savedEntry.amt), { tx: prev });
         });
       } catch (e) { app.patch({ addError: (e instanceof Error ? e.message : String(e)) }); }
     },
