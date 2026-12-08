@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Icon, P, cx } from "./ui";
+import { AccountLogo, Icon, P, cx } from "./ui";
 
 const OUT_MS = 220;
 
@@ -95,31 +95,31 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 /** Native-feeling replacement for <select>: a field that opens a sheet of choices.
  * onChange gets the same { target: { value } } shape a select change event has. */
 export function Picker({ label, value, options, placeholder, onChange, className }: {
-  label?: string; value: string; options: { value: string; label: string }[]; placeholder?: string;
+  label?: string; value: string; options: { value: string; label: string; account?: { key: string; name: string; base?: string; type: string; dot: string } }[]; placeholder?: string;
   onChange: (e: { target: { value: string } }) => void; className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const current = options.find(o => o.value === value);
   const field = <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={label ? undefined : placeholder}
     className={cx("press flex min-h-[52px] w-full min-w-0 items-center justify-between gap-2 text-left", className)}>
-    <span className={cx("truncate", !current && "text-ink-3")}>{current?.label ?? placeholder}</span>
+    <span className="flex min-w-0 items-center gap-2">{current?.account && <AccountLogo account={current.account} size={32} />}<span className={cx("truncate", !current && "text-ink-3")}>{current?.label ?? placeholder}</span></span>
     <Icon d={P.expand} size={18} className="text-ink-3" />
   </button>;
   return <>
     {label ? <div className="field"><span>{label}</span><div className="picker-field">{field}</div></div> : field}
     {open && <Sheet title={label ?? placeholder ?? ""} onClose={() => setOpen(false)}>
       <div className="-mt-2 flex flex-col">
-        {options.map(o => <CheckRow key={o.value} checked={o.value === value} onClick={() => { onChange({ target: { value: o.value } }); setOpen(false); }}>{o.label}</CheckRow>)}
+        {options.map(o => <CheckRow key={o.value} checked={o.value === value} leading={o.account ? <AccountLogo account={o.account} size={32} /> : undefined} onClick={() => { onChange({ target: { value: o.value } }); setOpen(false); }}>{o.label}</CheckRow>)}
       </div>
     </Sheet>}
   </>;
 }
 
 /** A full-width list row with a trailing check, in place of a web checkbox or radio. */
-export function CheckRow({ checked, onClick, meta, children }: { checked: boolean; onClick: () => void; meta?: ReactNode; children: ReactNode }) {
+export function CheckRow({ checked, onClick, meta, leading, children }: { checked: boolean; onClick: () => void; meta?: ReactNode; leading?: ReactNode; children: ReactNode }) {
   return <button type="button" aria-pressed={checked} onClick={onClick}
     className="press-bg flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left text-[16px] last:border-0">
-    <span className={cx("flex-1", checked && "font-semibold")}>{children}</span>
+    {leading}{children && <span className={cx("flex-1", checked && "font-semibold")}>{children}</span>}
     {meta != null && <span className="text-[13px] text-ink-3">{meta}</span>}
     <span className="flex w-[20px] flex-none justify-center">{checked && <Icon d={P.check} size={20} sw={2.4} className="text-action" />}</span>
   </button>;

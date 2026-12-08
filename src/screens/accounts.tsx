@@ -5,7 +5,7 @@ import { CalSheet } from "./transactions";
 import type { AccountsScreenModel as V } from "../features/accounts/screen-model";
 // Accounts, one account, and the add/edit account form.
 import {
-Amount,BalEye,CARD,Chevron,Chips,Cta,GoalCard,Hero,Icon,IconBtn,LABEL,P,Seg,Tile,TopBar,TxCard,cx,
+AccountLogo,Amount,BalEye,CARD,Chevron,Chips,Cta,GoalCard,Hero,Icon,IconBtn,LABEL,P,Seg,TopBar,TxCard,cx,
 } from "@/components/ui";
 
 export function Accounts({ v }: { v: V }) {
@@ -57,10 +57,10 @@ export function Accounts({ v }: { v: V }) {
             <div className="rounded-2xl border border-line bg-surface px-4">
               {grp.rows.map((a, i: number) => (
                 <button key={i} onClick={a.tap} className={cx("flex min-h-[64px] w-full items-center gap-3 text-left", i > 0 && "border-t border-line")}>
-                  <Tile d={a.icon} tint={a.dot + "20"} fg={a.dot} size={19} />
+                  <AccountLogo account={a} size={36} />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-[15px] font-medium leading-[1.3]">{a.name}</span>
-                    <span className="truncate text-[13px] leading-[1.35] text-ink-3">{a.meta}</span>
+                    {a.meta && <span className="truncate text-[13px] leading-[1.35] text-ink-3">{a.meta}</span>}
                   </div>
                   <Amount className="text-[16px]">{a.balance}</Amount>
                   <Chevron />
