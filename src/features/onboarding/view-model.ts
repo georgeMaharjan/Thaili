@@ -1,4 +1,4 @@
-import { CASH, CATEGORY_COLORS, CATEGORY_ICON_OPTIONS, categoryColor, categoryIcon, categoryIconKey, isManualSrc, needsAcctNumber, now } from "../../application/config";
+import { CASH, CATEGORY_COLORS, CATEGORY_COLOR_PALETTES, CATEGORY_ICON_OPTIONS, categoryColor, categoryIcon, categoryIconKey, isManualSrc, needsAcctNumber, now } from "../../application/config";
 import type { AppController } from "../../application/controller";
 import type { Category } from "../../domain/models";
 import { isDevice, openAppSettings, openNotificationAccess, requestSms } from "../../lib/device";
@@ -203,7 +203,19 @@ export function onboardingViewModel(app: Pick<AppController, "go" | "patch" | "s
     })),
     // Renames and deletes of built-ins are stored in customCats under the same key; deleted
     // categories keep their label on past transactions, and rules filing into them are removed.
-    catRows: (s.newCatIn ? incomeCats : allCats).slice().sort((a, b) => {
+    catsQuery: s.catsQuery,
+    catsQueryType: (e: { target: { value: string } }) => app.patch({ catsQuery: e.target.value }),
+    catsAddOpen: s.catsAddOpen,
+    catsAddOpenSet: (open: boolean) => app.patch({ catsAddOpen: open, ...(open ? {} : { newCatName: "" }) }),
+    catsShowAll: s.catsShowAll,
+    catsShowAllToggle: () => app.patch({ catsShowAll: !s.catsShowAll }),
+    newCatColor: s.newCatColor,
+    newCatColorSet: (color: string) => app.patch({ newCatColor: color }),
+    newCatIcon: s.newCatIcon,
+    newCatIconSet: (icon: string) => app.patch({ newCatIcon: icon }),
+    newCatIcons: CATEGORY_ICON_OPTIONS.map(option => ({...option, selected: option.key === s.newCatIcon})),
+    newCatPalettes: Object.entries(CATEGORY_COLOR_PALETTES).map(([name, colors]) => ({ name, colors: [...colors] })),
+    catRows: (s.newCatIn ? incomeCats : allCats).filter(c => (s.catsMode === "edit" || s.catsShowAll || allCats.findIndex(item => item.key === c.key) < 6) && (s.catsMode !== "edit" || !s.catsQuery.trim() || c.label.toLocaleLowerCase().includes(s.catsQuery.trim().toLocaleLowerCase()))).slice().sort((a, b) => {
       const aTime = Date.parse(a.createdAt || "") || 0;
       const bTime = Date.parse(b.createdAt || "") || 0;
       return bTime - aTime;
@@ -244,12 +256,12 @@ export function onboardingViewModel(app: Pick<AppController, "go" | "patch" | "s
       if (!name) return;
       if ((s.newCatIn ? incomeCats : allCats).some(c => sameName(c.label, name))) { app.flash(dupLine(name)); return; }
       const key = "c" + Date.now();
-      const category: Category = { key, label: name, createdAt: now(), ...(s.newCatIn ? { in: true } : {}) };
+      const category: Category = { key, label: name, color: s.newCatColor, icon: s.newCatIcon, createdAt: now(), ...(s.newCatIn ? { in: true } : {}) };
       app.patch({
         customCats: s.customCats.concat([category]),
         picked: s.newCatIn ? s.picked : s.picked.concat([key]),
         ...(s.catsFrom === "add" ? { addCat: key } : {}),
-        newCatName: ""
+        newCatName: "", newCatColor: CATEGORY_COLORS[1], newCatIcon: "tag", catsAddOpen: false
       });
       app.flash(name + (s.newCatIn ? " added" : " added and switched on"));
     },

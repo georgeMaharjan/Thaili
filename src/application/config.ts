@@ -20,8 +20,13 @@ export const INCOME_CATS: Category[] = [
   { key: "refund", label: "Refund" }, { key: "otherin", label: "Other income" }
 ];
 export const CATEGORY_COLORS = ["#C65B4B", "#3975B8", "#16866B", "#9664B5", "#C28A2C", "#526C82"];
+export const CATEGORY_COLOR_PALETTES = {
+  Classic: CATEGORY_COLORS,
+  Pastel: ["#E9A9A0", "#A9C7EA", "#9DD6C5", "#D0B2E2", "#E8C98F", "#AABCCB"],
+  Mono: ["#252525", "#444444", "#626262", "#818181", "#A2A2A2", "#C0C0C0"],
+} as const;
 export const ACCOUNT_COLORS = ["#C65B4B", "#3975B8", "#16866B", "#9664B5", "#C28A2C", "#526C82", "#D02A2E", "#2B3A4A"];
-export const categoryColor = (c: Category) => c.color && CATEGORY_COLORS.includes(c.color)
+export const categoryColor = (c: Category) => c.color && Object.values(CATEGORY_COLOR_PALETTES).some(palette => (palette as readonly string[]).includes(c.color!))
   ? c.color : CATEGORY_COLORS[(c.key.split("").reduce((n, x) => n + x.charCodeAt(0), 0)) % CATEGORY_COLORS.length];
 // Built-ins with the user's renames/deletes applied, then the user's own categories.
 // every keeps deleted ones so old transactions still show their label.

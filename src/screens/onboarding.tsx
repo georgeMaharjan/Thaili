@@ -190,11 +190,14 @@ export function Scan({ v }: { v: V }) {
 
 export function Cats({ v }: { v: V }) {
   return (
-    <div className={cx(PAGE, "gap-4 overflow-auto")}>
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className={v.catsEdit ? "flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-5 pt-2 pb-3" : cx(PAGE, "min-h-0 gap-4 overflow-auto")}>
       {v.catsEdit
         ? <TopBar onBack={v.obBack} title={v.t.categories} />
         : <StepHead v={v} onBack={v.obBack} step={v.catsStepLabel} title={v.t.catsTitle} sub={v.t.catsSub} className="flex-none gap-2" />}
-      <div className={cx(CARD, "flex flex-col gap-3 p-4")}>
+      {v.catsEdit && <Seg items={v.catDirs} itemClass="flex-1 rounded-lg px-3 py-2 text-[13px]" />}
+      {v.catsEdit && <div className="flex items-center gap-3"><input value={v.catsQuery} onChange={v.catsQueryType} aria-label="Search categories" placeholder="Search categories" className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 text-[14px] outline-none focus:border-action" /><button type="button" onClick={() => v.catsAddOpenSet(true)} className="min-h-[48px] flex-none rounded-xl bg-action px-4 text-[14px] font-semibold text-on-action">Add</button></div>}
+      {!v.catsEdit && <div className={cx(CARD, "flex flex-col gap-3 p-4")}>
         <Seg items={v.catDirs} itemClass="flex-1 rounded-lg px-3 py-2 text-[13px]" />
         <div className="flex items-center gap-2">
           <input value={v.newCatName} onChange={v.newCatType} aria-label="New category name"
@@ -202,7 +205,10 @@ export function Cats({ v }: { v: V }) {
           <button onClick={v.addCustomCat} className="flex-none rounded-xl border border-line bg-surface-2 px-4 py-3 text-[13px] font-semibold" style={{ color: v.newCatFg }}>Add</button>
         </div>
         <span className="text-[12px] text-ink-3">Swipe an icon row to see more choices →</span>
-        <div className="flex flex-col">
+      </div>}
+      <div className={cx(CARD, "flex flex-col p-4")}>
+        {v.catsEdit && <span className="mb-2 text-[12px] text-ink-3">Swipe an icon row to see more choices →</span>}
+      <div className="flex flex-col">
           {v.catRows.map(r => (
             <div key={r.key} className="flex flex-col gap-1 border-b border-line py-2 last:border-b-0">
               <div className="flex min-h-[40px] items-center gap-2">
@@ -224,7 +230,7 @@ export function Cats({ v }: { v: V }) {
                 <IconBtn d={P.trash} label={"Delete " + r.label} onClick={r.remove} className="flex-none text-ink-3" size={18} />
               </div>
               <div className="relative ml-5 min-w-0">
-                <div className="flex min-w-0 items-center gap-1 overflow-x-auto pr-6"><span className="mr-1 text-[12px] text-ink-3">Icon</span>{r.icons.map(icon => <button key={icon.key} type="button" aria-label={r.label + " icon " + icon.label} aria-pressed={icon.selected} onClick={icon.tap}
+                <div className="flex min-w-0 items-center gap-1 overflow-x-auto pr-6"><span className="mr-1 text-[12px] text-ink-3">Icon</span>{r.icons.map(icon => <button key={icon.key} ref={el => { if (el && icon.selected) el.scrollIntoView({ block: "nearest", inline: "center" }); }} type="button" aria-label={r.label + " icon " + icon.label} aria-pressed={icon.selected} onClick={icon.tap}
                   className="flex size-[32px] flex-none items-center justify-center rounded-lg" style={{ color: r.color, background: icon.selected ? r.color + "20" : "transparent", boxShadow: icon.selected ? "inset 0 0 0 1.5px " + r.color : "none" }}><Icon d={icon.d} size={17} /></button>)}</div>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-[32px] items-center justify-end bg-gradient-to-l from-surface via-surface/90 to-transparent pr-1 text-ink-3"><Icon d={P.next} size={15} /></span>
               </div>
@@ -232,6 +238,7 @@ export function Cats({ v }: { v: V }) {
             </div>
           ))}
         </div>
+        {!v.catsEdit && <button type="button" onClick={v.catsShowAllToggle} className="min-h-[44px] self-start text-[14px] font-semibold text-action">{v.catsShowAll ? "Show fewer" : "Show all categories"}</button>}
       </div>
       <div className={cx(CARD, "flex flex-col gap-2 p-4")}>
         <span className="text-[14px] font-semibold">Monthly savings target</span>
@@ -244,13 +251,21 @@ export function Cats({ v }: { v: V }) {
         </div>
         <span className="text-pretty text-[13px] leading-[1.5] text-ink-3">{v.saveTargetNote}</span>
       </div>
-      <Cta onClick={v.catsNext} bg={v.catCtaBg} fg={v.catCtaFg} className="p-4 text-[15px]">{v.catCta}</Cta>
+      </div>
+      <div className="flex-none border-t border-line bg-canvas px-5 pt-3 pb-2"><Cta onClick={v.catsNext} bg={v.catCtaBg} fg={v.catCtaFg} className="p-4 text-[15px]">{v.catCta}</Cta></div>
       {v.catDeleteOpen && <Sheet title={v.catDeleteTitle} onClose={v.catDeleteCancel}>
         <p role="alert" className="text-pretty text-[14px] leading-[1.6] text-ink-2">{v.catDeleteLine}</p>
         <div className="flex gap-3 pt-1">
           <button onClick={v.catDeleteCancel} className="flex-1 rounded-xl border border-line bg-surface-2 p-4 text-center text-[14px] font-semibold text-ink-2">Cancel</button>
           <Btn onClick={v.catDeleteConfirm} className="flex-1">Delete category</Btn>
         </div>
+      </Sheet>}
+      {v.catsEdit && v.catsAddOpen && <Sheet title="Add a category" onClose={() => v.catsAddOpenSet(false)}>
+        <Seg items={v.catDirs} itemClass="flex-1 rounded-lg px-3 py-2 text-[13px]" />
+        <label className="field">Category name<input autoFocus value={v.newCatName} onChange={v.newCatType} maxLength={40} /></label>
+        <section className="flex flex-col gap-2"><h3 className="text-[14px] font-semibold">Icon</h3><div className="grid grid-cols-6 gap-2">{v.newCatIcons.map(icon => <button key={icon.key} type="button" aria-label={icon.label} aria-pressed={icon.selected} onClick={() => v.newCatIconSet(icon.key)} className="flex size-[44px] items-center justify-center rounded-xl" style={{color:v.newCatColor,background:icon.selected?v.newCatColor+"20":"var(--surface2)",boxShadow:icon.selected?`inset 0 0 0 1.5px ${v.newCatColor}`:"none"}}><Icon d={icon.d} size={20} /></button>)}</div></section>
+        <section className="flex flex-col gap-3"><h3 className="text-[14px] font-semibold">Color</h3>{v.newCatPalettes.map(palette => <div key={palette.name} className="flex items-center gap-2"><span className="w-[58px] text-[12px] text-ink-3">{palette.name}</span>{palette.colors.map(color => <button key={color} type="button" aria-label={`${palette.name} ${color}`} aria-pressed={v.newCatColor===color} onClick={() => v.newCatColorSet(color)} className="flex size-[34px] items-center justify-center rounded-full"><span className="size-[20px] rounded-full" style={{backgroundColor:color,boxShadow:v.newCatColor===color?"0 0 0 2px var(--canvas), 0 0 0 3px var(--ink)":"none"}} /></button>)}</div>)}</section>
+        <Btn onClick={v.addCustomCat}>Add category</Btn>
       </Sheet>}
     </div>
   );

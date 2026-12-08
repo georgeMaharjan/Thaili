@@ -14,6 +14,12 @@ export type OnboardingScreenModel = Pick<AppViewModel,
   "catCtaBg" |
   "catCtaFg" |
   "catsEdit" |
+  "catsQuery" |
+  "catsQueryType" |
+  "catsAddOpen" |
+  "catsAddOpenSet" |
+  "catsShowAll" |
+  "catsShowAllToggle" |
   "catsNext" |
   "catsStepLabel" |
   "detectAccounts" |
@@ -43,6 +49,12 @@ export type OnboardingScreenModel = Pick<AppViewModel,
   "catDirs" |
   "catRows" |
   "newCatIn" |
+  "newCatColor" |
+  "newCatColorSet" |
+  "newCatIcon" |
+  "newCatIconSet" |
+  "newCatIcons" |
+  "newCatPalettes" |
   "newCatFg" |
   "newCatName" |
   "newCatType" |
