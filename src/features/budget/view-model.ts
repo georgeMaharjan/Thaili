@@ -1,11 +1,12 @@
 import type { AppController } from "../../application/controller";
 import { rs } from "../../lib/format";
+import { primaryOf } from "../../domain/models";
 import type { ViewContext } from "../context";
 
 export function budgetViewModel(app: Pick<AppController, "back" | "go">, context: Pick<ViewContext,
   "s" | "MONTH_EN" | "MONTH_NP" | "TODAY_BS" | "income" | "spent" | "freeToSpend" | "remaining" | "overspent" | "targetPctNum" | "inMonth" | "clabel" | "txCard" | "dayMeta">) {
   const { s, MONTH_EN, MONTH_NP, TODAY_BS, income, spent, freeToSpend, remaining, overspent, targetPctNum, inMonth, clabel, txCard, dayMeta } = context;
-  const expenses = s.tx.filter(t => t.dir === "debit" && inMonth(t)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const expenses = s.tx.filter(t => primaryOf(t) === "Expense" && t.dir === "debit" && inMonth(t)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const categoryTotals = new Map<string, { amount: number; count: number }>();
   expenses.forEach(t => {
     const key = t.cat || "uncategorised";

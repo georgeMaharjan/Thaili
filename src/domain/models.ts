@@ -14,7 +14,7 @@ export type Account = {
 };
 export type Transaction = {
   id: string; m: string; amt: number; dir: Direction; src: string; to?: string | null;
-  primary?: TransactionPrimary;
+  primary?: TransactionPrimary; party?: string | null; debtId?: string | null; pairedTransferId?: string | null;
   cat?: string | null; rem?: string | null; auto?: string | null; ch: Channel;
   raw?: string | null; at: string; added?: string; capture?: CaptureEvidence[];
 };

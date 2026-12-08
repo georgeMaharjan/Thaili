@@ -1,8 +1,9 @@
 import type { Bs } from "./bs";
+import { primaryOf, type TransactionPrimary } from "../domain/models";
 
 /** Financial calculations accept ledger data, never React state or storage. */
 export type Account = { key: string; opening: number; openedAt?: string | null };
-export type Movement = { amt: number; dir: string; src: string; to?: string | null; at: string };
+export type Movement = { amt: number; dir: string; primary?: TransactionPrimary; src: string; to?: string | null; at: string };
 export type PeriodEntry = Movement & { bs: Bs; cat?: string | null };
 export type AccountRoles = Record<string, string>;
 
@@ -29,8 +30,8 @@ export function accountBalances(accounts: Account[], entries: Movement[]): Recor
 export function monthlyBudget(entries: PeriodEntry[], month: Bs, daysInMonth: number, saveTarget: number) {
   let income = 0, spent = 0;
   for (const t of entries) if (keyOf(t.bs) === keyOf(month)) {
-    if (t.dir === "credit") income += paisa(t.amt);
-    if (t.dir === "debit") spent += paisa(t.amt);
+    if (primaryOf(t as { dir: "credit" | "debit" | "transfer"; primary?: TransactionPrimary }) === "Income") income += paisa(t.amt);
+    if (primaryOf(t as { dir: "credit" | "debit" | "transfer"; primary?: TransactionPrimary }) === "Expense") spent += paisa(t.amt);
   }
   const free = Math.max(0, income - paisa(saveTarget));
   const remaining = free - spent;
@@ -50,8 +51,10 @@ export function monthlySavingsRate(entries: PeriodEntry[], roles: AccountRoles, 
     const age = keyOf(month) - keyOf(t.bs);
     if (age < 0 || age > 2) continue;
     const amount = paisa(t.amt);
-    if (t.dir === "transfer") net += amount * (Number(savings(t.to)) - Number(savings(t.src)));
-    else if (savings(t.src)) net += t.dir === "credit" ? amount : -amount;
+    const type = primaryOf(t as { dir: "credit" | "debit" | "transfer"; primary?: TransactionPrimary });
+    if (type === "Transfer" && t.dir === "transfer") net += amount * (Number(savings(t.to)) - Number(savings(t.src)));
+    else if (type === "Transfer" && savings(t.src)) net += t.dir === "credit" ? amount : -amount;
+    else if ((type === "Income" || type === "Expense") && savings(t.src)) net += t.dir === "credit" ? amount : -amount;
   }
   return Math.max(0, Math.round(rupees(net) / 3));
 }

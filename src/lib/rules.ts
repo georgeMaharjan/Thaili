@@ -1,5 +1,5 @@
 export type FilingRule = { id: string; kw: string; cat: string; own?: boolean };
-export type FileableEntry = { dir: string; m: string; rem?: string | null; raw?: string | null; cat?: string | null; auto?: string | null };
+export type FileableEntry = { dir: string; primary?: string; m: string; rem?: string | null; raw?: string | null; cat?: string | null; auto?: string | null };
 
 export const words = (value: unknown) => String(value || "").toUpperCase().replace(/[^A-Z0-9&]+/g, " ").trim();
 export const hay = (t: FileableEntry) => words(t.m + " " + (t.rem || "") + " " + (t.raw || ""));
@@ -8,7 +8,7 @@ export const kwFor = (t: FileableEntry) => words(t.rem || t.m).split(" ")
   .filter(w => w && !/\d/.test(w) && !RAILS.test(w)).join(" ") || null;
 
 export function findRule(t: FileableEntry | undefined, rules: FilingRule[]) {
-  if (!t || t.dir !== "debit") return null;
+  if (!t || t.dir !== "debit" || (t.primary && t.primary !== "Expense")) return null;
   const text = hay(t);
   return rules.find(r => text.includes(words(r.kw))) || null;
 }
@@ -37,7 +37,7 @@ export function checkRule(keyword: string, id: string | null, rules: FilingRule[
 export function applyRule<T extends FileableEntry>(entries: T[], rule: FilingRule, previous?: FilingRule) {
   let filed = 0;
   const tx = entries.map(t => {
-    if (t.dir !== "debit") return t;
+    if (t.dir !== "debit" || (t.primary && t.primary !== "Expense")) return t;
     const held = !!previous && t.auto === previous.kw, hit = hay(t).includes(words(rule.kw));
     if (held && !hit) return { ...t, cat: null, auto: null };
     if ((held || !t.cat) && hit) { filed++; return { ...t, cat: rule.cat, auto: rule.kw }; }

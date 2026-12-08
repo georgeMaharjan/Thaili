@@ -80,9 +80,13 @@ export function decodePouch(value: unknown): Pouch {
       const t = object(value, "transaction");
       const dir: Direction = t.dir === "debit" || t.dir === "credit" || t.dir === "transfer" ? t.dir : fail("direction");
       const ch: Channel = t.ch === "SMS" || t.ch === "App" || t.ch === "Manual" ? t.ch : fail("channel");
+      const primary = t.primary === undefined ? undefined : t.primary === "Income" || t.primary === "Expense" || t.primary === "Loan" || t.primary === "Lend" || t.primary === "Transfer" ? t.primary : fail("transaction type");
       return {
         ...t, id: string(t.id, "transaction id"), src: string(t.src, "transaction source"), m: string(t.m, "merchant"),
-        amt: number(t.amt, "amount"), dir, ch, at: timestamp(t.at, "transaction time"),
+        amt: number(t.amt, "amount"), dir, ch, at: timestamp(t.at, "transaction time"), ...(primary === undefined ? {} : { primary }),
+        ...(t.party === undefined ? {} : { party: nullableString(t.party, "transaction person") }),
+        ...(t.debtId === undefined ? {} : { debtId: nullableString(t.debtId, "debt record") }),
+        ...(t.pairedTransferId === undefined ? {} : { pairedTransferId: nullableString(t.pairedTransferId, "paired transfer") }),
         ...(t.added === undefined ? {} : { added: timestamp(t.added, "received time") }),
         to: nullableString(t.to, "destination"), cat: nullableString(t.cat, "category"), rem: nullableString(t.rem, "remarks"),
         auto: nullableString(t.auto, "filing rule"), raw: nullableString(t.raw, "raw text"), capture: decodeCapture(t.capture)

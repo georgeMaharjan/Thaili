@@ -35,5 +35,5 @@ export const inReviewWindow = (addedAt: string | undefined, now: number) =>
 
 // What the Needs review chip, the tab badge and the review stack all count:
 // a spend missing its category or note, still inside its review week.
-export const needsReview = (t: { dir: string; cat?: string | null; rem?: string | null; added?: string }, now: number) =>
-  t.dir === "debit" && (!t.cat || !t.rem) && inReviewWindow(t.added, now);
+export const needsReview = (t: { dir: string; primary?: string; cat?: string | null; rem?: string | null; added?: string }, now: number) =>
+  t.dir === "debit" && (!t.primary || t.primary === "Expense") && (!t.cat || !t.rem) && inReviewWindow(t.added, now);

@@ -3,6 +3,7 @@ import type { AppController } from "../application/controller";
 import { sourceForMoneyApp } from "../lib/money-apps";
 import type { GoalContext } from "./goal-context";
 import type { SharedContext } from "./shared-context";
+import { primaryOf } from "../domain/models";
 
 export function setupContext(_app: Pick<AppController, "patch">, context: Pick<SharedContext & GoalContext, "s">) {
   const { s } = context;
@@ -17,8 +18,8 @@ export function setupContext(_app: Pick<AppController, "patch">, context: Pick<S
   const detOnKeys = detAvailable.filter(d => s.detOn[d.key]).map(d => d.key);
   const OB = ["permission", "detect", "source", "cats"];
   const obStep = (s.screen === "cats" && s.catsMode === "edit") || (s.screen === "detect" && detectAccounts) ? 0 : OB.indexOf(s.screen) + 1;
-  const debitCount = s.tx.filter(t => t.dir === "debit").length;
-  const autoFiled = s.tx.filter(t => t.dir === "debit" && t.auto).length;
+  const debitCount = s.tx.filter(t => primaryOf(t) === "Expense" && t.dir === "debit").length;
+  const autoFiled = s.tx.filter(t => primaryOf(t) === "Expense" && t.dir === "debit" && t.auto).length;
   return { newKind, newSrcAmtNum, newSrcAmtValid, needAcct, acctOk, srcMissing, detectAccounts, detAvailable, detOnKeys, OB, obStep, debitCount, autoFiled };
 }
 export type SetupContext = ReturnType<typeof setupContext>;

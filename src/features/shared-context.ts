@@ -1,6 +1,6 @@
 import { CI, ESS_DEFAULT, IC, L, categoryColor, categoryIcon, categoryLists, NO_SRC, NO_TX, SI, isManualSrc, needsAcctNumber } from "../application/config";
 import type { AppController } from "../application/controller";
-import type { Account, DatedTransaction } from "../domain/models";
+import { primaryOf, type Account, type DatedTransaction } from "../domain/models";
 import { monthKey } from "../lib/bs";
 import { calendarAt } from "../lib/calendar";
 import { numericEntry } from "../lib/numeric-entry";
@@ -46,11 +46,11 @@ export function sharedContext(app: Pick<AppController, "state" | "go" | "patch" 
   const detail = s.tx.filter(t => t.id === s.detailId)[0] || s.tx[0] || { ...NO_TX, bs: TODAY_BS };
   const srcOf = (k: string | null) => s.sources.filter(x => x.key === k)[0] || s.sources[0] || NO_SRC;
   const shownSrc = srcOf(s.srcKey);
-  const amtStr = (t: { dir: string; amt: number }) => (t.dir === "credit" ? "+" : t.dir === "transfer" ? "→" : "−") + fmt(t.amt);
-  const txLook = (t: { dir: string; cat?: string | null }) => {
+  const amtStr = (t: DatedTransaction) => primaryOf(t) === "Transfer" ? "→" + fmt(t.amt) : (t.dir === "credit" ? "+" : "−") + fmt(t.amt);
+  const txLook = (t: { dir: "debit" | "credit" | "transfer"; primary?: import("../domain/models").TransactionPrimary; cat?: string | null }) => {
     const cat = t.cat ? catLists.every.find(c => c.key === t.cat) : null;
     const color = cat ? categoryColor(cat) : "#A47922";
-    const l = t.dir === "transfer" ? [SI.xfer, "var(--surface2)", "var(--ink2)"] : !t.cat && t.dir === "debit" ? [SI.ask, "var(--tintW)", "var(--warnInk)"] : cat ? [CI[t.cat!] || IC.tag, color + "20", color] : t.dir === "credit" ? [SI.inA, "var(--tintG)", "var(--pos)"] : [SI.ask, "var(--tintW)", "var(--warnInk)"];
+    const l = primaryOf(t) === "Transfer" ? [SI.xfer, "var(--surface2)", "var(--ink2)"] : !t.cat && t.dir === "debit" ? [SI.ask, "var(--tintW)", "var(--warnInk)"] : cat ? [CI[t.cat!] || IC.tag, color + "20", color] : t.dir === "credit" ? [SI.inA, "var(--tintG)", "var(--pos)"] : [SI.ask, "var(--tintW)", "var(--warnInk)"];
     return { icon: cat ? categoryIcon(cat) : l[0], tint: l[1], ifg: l[2] };
   };
   const acctLook = (x: Account, bank: string[]) => {
@@ -58,7 +58,7 @@ export function sharedContext(app: Pick<AppController, "state" | "go" | "patch" 
     const l = { bank: bank, wallet: [IC.wallet, "var(--tintN)", "var(--navy)"], cash: [IC.cash, "var(--tintW)", "var(--warnInk)"], save: [IC.vault, "var(--tintG)", "var(--pos)"] }[k];
     return { icon: l[0], tint: l[1], ifg: l[2] };
   };
-  const amtFg = (t: { dir: string }) => t.dir === "credit" ? "var(--pos)" : t.dir === "transfer" ? "var(--navy)" : "var(--ink)";
+  const amtFg = (t: DatedTransaction) => primaryOf(t) === "Transfer" ? "var(--navy)" : t.dir === "credit" ? "var(--pos)" : "var(--ink)";
   const acctGrand = Math.max(1, s.sources.reduce((a, x) => a + Math.max(0, balance(x.key)), 0));
   const acctGroups = [
     { key: "spending", label: np ? "खर्च" : "Spending", hint: np ? "दैनिक खर्च यहीँबाट" : "Day-to-day money", color: "var(--navy)", tint: "var(--tintN)", fg: "var(--navy)", icon: IC.wallet },
@@ -69,7 +69,7 @@ export function sharedContext(app: Pick<AppController, "state" | "go" | "patch" 
     return Object.assign(g, {
       sum: sum, total: balRs(sum, s.hideBal),
       rows: list.map(x => ({
-        key: x.key, name: x.name, dot: x.dot, icon: acctLook(x, [IC.bank]).icon, meta: !isManualSrc(x) && ((needsAcctNumber(x) && !x.acct) || !x.openedAt) ? (np ? "खाताको विवरण थप्नुहोस्" : "Add account details") : x.type.split(" · ")[0], balance: balRs(balance(x.key), s.hideBal),
+        key: x.key, name: x.name, base: x.base, type: x.type, dot: x.dot, icon: acctLook(x, [IC.bank]).icon, meta: !isManualSrc(x) && ((needsAcctNumber(x) && !x.acct) || !x.openedAt) ? (np ? "खाताको विवरण थप्नुहोस्" : "Add account details") : "", balance: balRs(balance(x.key), s.hideBal),
         tap: () => app.go("source-detail", { srcKey: x.key, srcFrom: "accounts" })
       }))
     });
@@ -92,17 +92,17 @@ export function sharedContext(app: Pick<AppController, "state" | "go" | "patch" 
     ]);
   };
   const isEss = (k: string) => s.ess[k] !== undefined ? s.ess[k] : ESS_DEFAULT[k] !== false;
-  const kindOf = (t: { dir: string; cat?: string | null; added?: string }) => t.dir === "transfer" ? "xfer" : t.dir === "credit" ? "in" : !t.cat ? (fresh(t) ? "uncat" : "unfiled") : isEss(t.cat) ? "ess" : "leak";
+  const kindOf = (t: DatedTransaction) => primaryOf(t) === "Transfer" ? "xfer" : primaryOf(t) === "Loan" ? "loan" : primaryOf(t) === "Lend" ? "lend" : primaryOf(t) === "Income" ? "in" : primaryOf(t) !== "Expense" ? "unfiled" : !t.cat ? (fresh(t) ? "uncat" : "unfiled") : isEss(t.cat) ? "ess" : "leak";
   const KIND = {
-    in: "Income", ess: "Essential", leak: "Optional", uncat: "Needs category", xfer: "Transfer",
+    in: "Income", ess: "Essential", leak: "Optional", uncat: "Needs category", xfer: "Transfer", loan: "Loan", lend: "Lend",
     unfiled: "Uncategorised" // past its review week: no longer asks
   };
   const catDot = (k: string) => isEss(k) ? "var(--navy)" : "var(--warn)";
   const txCard = (from: import("../application/routes").Screen, meta?: (t: DatedTransaction) => string) => (t: DatedTransaction) => {
     const k = kindOf(t), word = KIND[k], look = txLook(t), category = t.cat ? catLists.every.find(c => c.key === t.cat) : null;
     return {
-      title: t.m, icon: look.icon, amount: amtStr(t), fg: amtFg(t), isUncat: !t.cat, accent: category ? categoryColor(category) : !t.cat ? "var(--uncat)" : undefined, iconBg: !t.cat ? "var(--tintU)" : look.tint, iconFg: !t.cat ? "var(--uncat)" : look.ifg,
-      chip: t.cat ? clabel(t.cat) : word, meta: meta ? meta(t) : srcOf(t.src).short,
+      title: t.m, icon: look.icon, amount: amtStr(t), fg: amtFg(t), isUncat: !t.cat && primaryOf(t) === "Expense", accent: category ? categoryColor(category) : !t.cat && primaryOf(t) === "Expense" ? "var(--uncat)" : undefined, iconBg: !t.cat && primaryOf(t) === "Expense" ? "var(--tintU)" : look.tint, iconFg: !t.cat && primaryOf(t) === "Expense" ? "var(--uncat)" : look.ifg,
+      chip: t.cat ? clabel(t.cat) : primaryOf(t) === "Loan" ? (t.debtId === t.id ? "Borrowed money" : "Pay back") : primaryOf(t) === "Lend" ? (t.debtId === t.id ? "Money lent" : "Money returned") : word, meta: meta ? meta(t) : srcOf(t.src).short,
       tap: () => app.openDetail(t.id, from, false, k === "uncat")
     };
   };
