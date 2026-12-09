@@ -154,9 +154,18 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
       const buckets = s.range === "Daily" ? Array.from({ length: 6 }, (_, i) => ({ label: String(i * 4).padStart(2, "0") + "h", amount: debitSum(t => t.off === 0 && Math.floor(new Date(t.at).getHours() / 4) === i) }))
         : s.range === "Weekly" ? [6, 5, 4, 3, 2, 1, 0].map(off => ({ label: wdShort(off), amount: debitSum(t => t.off === off) }))
           : Array.from({ length: Math.ceil(DAY_OF_MONTH / 7) }, (_, i) => ({ label: (i * 7 + 1) + "–" + Math.min((i + 1) * 7, DAY_OF_MONTH), amount: debitSum(t => inMonth(t) && t.bs.d <= DAY_OF_MONTH && Math.floor((t.bs.d - 1) / 7) === i) }));
-      const max = Math.max(1, ...buckets.map(b => b.amount));
+      const peak = Math.max(...buckets.map(b => b.amount));
+      // Round the axis top up to 1, 2 or 5 × 10ⁿ so gridlines read as clean figures.
+      const step = 10 ** Math.floor(Math.log10(Math.max(peak, 1)));
+      const top = [1, 2, 5, 10].map(m => m * step).find(v => v >= peak) || step * 10;
+      const avg = buckets.reduce((sum, b) => sum + b.amount, 0) / buckets.length;
       return {
-        spendingTrend: buckets.map(b => ({ label: b.label, value: kfmt(b.amount), height: (b.amount / max * 100) + "%" })),
+        spendingTrend: buckets.map((b, i) => ({ label: b.label, value: kfmt(b.amount), height: (b.amount / top * 100) + "%",
+          peak: peak > 0 && b.amount === peak, current: i === buckets.length - 1 })),
+        trendTicks: [top, top / 2, 0].map(v => v >= 1000 && v < 10000 ? v / 1000 + "k" : kfmt(v)),
+        trendAvg: avg > 0 ? (avg / top * 100) + "%" : "",
+        trendAvgLabel: (np ? "औसत " : "Avg ") + kfmt(Math.round(avg)),
+        trendTitle: np ? "समयअनुसार खर्च" : "Spending over time",
         trendCaption: s.range === "Monthly" ? MONTH_EN + " · day ranges, month to date" : s.range === "Weekly" ? "Daily spending · last seven days" : "Today · four-hour intervals",
         trendSummary: buckets.map(b => b.label + ": " + rs(b.amount)).join(", ")
       };

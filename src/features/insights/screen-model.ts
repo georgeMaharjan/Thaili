@@ -85,6 +85,10 @@ export type InsightsScreenModel = Pick<AppViewModel,
   "savSurW" |
   "savSurWord" |
   "spendingTrend" |
+  "trendTicks" |
+  "trendAvg" |
+  "trendAvgLabel" |
+  "trendTitle" |
   "spentChip" |
   "spentSentence" |
   "splitRows" |

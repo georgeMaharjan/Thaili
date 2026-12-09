@@ -1,7 +1,7 @@
 import type { InsightsScreenModel as V } from "../features/insights/screen-model";
 // Insights: one calm scroll for today, this week or this BS month — kept, income and expenses, leaks, savings, where it went.
 // Income/Expenses and Leaks open their own screens; the savings baseline is set on its own screen too.
-import { AmountEntry,Chevron,Chips,Cta,HeadLink,Hero,Icon,Keypad,P,Section,Seg,TopBar,TxCard,cx } from "@/components/ui";
+import { AmountEntry,CARD,Chevron,Chips,Cta,HeadLink,Hero,Icon,Keypad,P,Section,Seg,TopBar,TxCard,cx } from "@/components/ui";
 import type { ReactNode } from "react";
 
 const NUM = "font-display tabular-nums";
@@ -40,26 +40,38 @@ const RangeScreen = ({ v, title, children }: { v: V; title: ReactNode; children:
   </div>
 );
 
-const SpendingPatterns = ({ v }: { v: V }) => {
-  const points = v.spendingTrend.map((d,i) => ({ x: 18 + i * (264 / Math.max(v.spendingTrend.length - 1, 1)), y: 92 - parseFloat(d.height) * 0.55 }));
-  const curve = points.map((p,i) => {
-    if (i === 0) return `M ${p.x} ${p.y}`;
-    const prev = points[i - 1], mid = (prev.x + p.x) / 2;
-    return `Q ${mid} ${prev.y} ${mid} ${(prev.y + p.y) / 2} T ${p.x} ${p.y}`;
-  }).join(" ");
-  return <Section title="Spending patterns" className="gap-4">
-    <div className="flex flex-col gap-3">
-      <span className="text-[14px] font-semibold text-ink-2">Spending over time</span>
-      <p className="text-[12px] text-ink-3">{v.trendCaption}</p>
-      <div role="img" aria-label={v.trendSummary}>
-        <svg viewBox="0 0 300 112" preserveAspectRatio="none" className="h-[128px] w-full" aria-hidden="true">
-          {v.spendingTrend.map((_,i: number) => <line key={`grid-${i}`} x1={18 + i * (264 / Math.max(v.spendingTrend.length - 1, 1))} x2={18 + i * (264 / Math.max(v.spendingTrend.length - 1, 1))} y1="28" y2="94" stroke="var(--line)" strokeDasharray="2 4" />)}
-          <path d={curve} fill="none" stroke="var(--navy)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          {v.spendingTrend.map((d,i: number) => { const {x,y}=points[i]; return <g key={i}><circle cx={x} cy={y} r="4" fill="var(--navy)" /><text x={x} y="16" textAnchor="middle" fill="var(--ink2)" fontSize="10">{d.value}</text></g>; })}
-        </svg>
-        <div className="grid gap-1" style={{gridTemplateColumns:`repeat(${v.spendingTrend.length},minmax(0,1fr))`}}>{v.spendingTrend.map((d,i: number) => <span key={i} className="min-w-0 truncate text-center text-[12px] text-ink-3">{d.label}</span>)}</div>
+// Bar chart of spending per bucket: clean gridlines, the peak bar in the action red, an average rule.
+const SpendingChart = ({ v }: { v: V }) => (
+  <div className={cx(CARD,"flex flex-col gap-4 p-4")}>
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-[15px] font-semibold">{v.trendTitle}</span>
+        <span className="text-[12px] text-ink-3">{v.trendCaption}</span>
       </div>
+      {v.trendAvg && <span className="flex flex-none items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[12px] font-semibold tabular-nums text-ink-2"><span className="h-0 w-[12px] border-t-[1.5px] border-dashed border-ink-3" />{v.trendAvgLabel}</span>}
     </div>
+    <div role="img" aria-label={v.trendSummary} className="flex flex-col gap-2">
+      <div className="flex gap-2">
+        <div className="relative h-[150px] flex-1">
+          {[0, 50, 100].map(y => <span key={y} className={cx("absolute inset-x-0 border-t", y ? "border-dashed border-line" : "border-bar-dim")} style={{ bottom: y + "%" }} />)}
+          {v.trendAvg && <span className="absolute inset-x-0 z-10 border-t-[1.5px] border-dashed border-ink-3/70" style={{ bottom: v.trendAvg }} />}
+          <div className="absolute inset-0 flex items-end">
+            {v.spendingTrend.map((d, i) => <div key={i} className="relative flex h-full flex-1 items-end justify-center">
+              {d.peak && <span className={cx(NUM, "absolute z-20 -translate-y-full whitespace-nowrap rounded-md bg-action px-1.5 pt-0.5 text-[12px] font-bold leading-[1.4] text-on-action")} style={{ bottom: `calc(${d.height} + 6px)` }}>{d.value}</span>}
+              <div className="w-[58%] max-w-[30px] rounded-t-[7px] transition-[height] duration-500" style={{ height: d.height === "0%" ? "2px" : d.height, background: d.peak ? "var(--action)" : d.current ? "var(--navy)" : "var(--barDim)" }} />
+            </div>)}
+          </div>
+        </div>
+        <div className="flex h-[150px] w-[36px] flex-none flex-col justify-between text-right text-[12px] leading-none tabular-nums text-ink-3">{v.trendTicks.map((t, i) => <span key={i} className={cx(i === 0 && "-mt-[5px]", i === 2 && "-mb-[5px]")}>{t}</span>)}</div>
+      </div>
+      <div className="flex gap-2"><div className="flex flex-1">{v.spendingTrend.map((d, i) => <span key={i} className={cx("min-w-0 flex-1 truncate text-center text-[12px]", d.current ? "font-semibold text-ink" : "text-ink-3")}>{d.label}</span>)}</div><span className="w-[36px] flex-none" /></div>
+    </div>
+  </div>
+);
+
+const SpendingPatterns = ({ v }: { v: V }) => {
+  return <Section title="Spending patterns" className="gap-4">
+    <SpendingChart v={v} />
     <button onClick={v.toLeaks} className="press flex flex-col gap-2 rounded-2xl bg-tint-w p-4 text-left">
       <span className="flex w-full items-center justify-between gap-2"><span className="text-[15px] font-semibold">Optional spending</span><Chevron /></span><span className="font-display text-[28px] font-bold tabular-nums">{v.leakAmtLabel}</span><span className="text-[12px] leading-normal text-ink-2">One-third less could leave {v.leakCutLabel} more.</span>
     </button>
