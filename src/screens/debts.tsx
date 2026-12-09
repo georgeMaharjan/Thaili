@@ -1,5 +1,5 @@
 import type { AppViewModel } from "../features/view-model";
-import { Bar,Chevron,Section,TopBar } from "@/components/ui";
+import { Bar,CARD,Chevron,Section,TopBar,cx } from "@/components/ui";
 
 type V = Pick<AppViewModel, "debtRecords" | "debtsBack" | "debtsTitle" | "debtsEmpty" | "debtGroups">;
 
@@ -13,7 +13,7 @@ export function Debts({ v }: { v: V }) {
         if (!records.length) return null;
         return <Section key={group.kind} title={group.title} className="gap-3">
           <p className="text-[13px] text-ink-3">{group.sub}</p>
-          {records.map(record => <article key={record.id} className="rounded-2xl bg-surface-2 p-4">
+          {records.map(record => <article key={record.id} className={cx(CARD,"p-4")}>
             <div className="flex items-start gap-3">
               <button type="button" onClick={record.toggle} aria-expanded={record.expanded} className="press min-w-0 flex-1 text-left">
                 <span className="flex items-center justify-between gap-2"><strong className="truncate text-[15px]">{record.party}</strong><span className="flex-none text-[12px] text-ink-3">{record.status}</span></span>

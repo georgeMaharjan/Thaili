@@ -79,9 +79,17 @@ img { -webkit-user-drag: none; }
 .scr-fade { animation: scr-fade .15s ease-out; }
 @media (prefers-reduced-motion: reduce) { .scr-fwd, .scr-back, .scr-fade, .thaili-draw, .thaili-rise, .thaili-intro { animation: none; stroke-dashoffset: 0; opacity: 1; } }
 
-/* The balance card retains its identity in both appearances. */
-.balance-card { background: #2B3A4A; color: #FFF9EE; }
-.balance-card .text-ink-3, .balance-card .text-ink-2 { color: #E4E0D9; }
+/* The balance card wears the brand red in both appearances: a soft highlight top-right, deeper red below. */
+.balance-card {
+  color: #FFFFFF;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 42%),
+    radial-gradient(circle at 0% 120%, rgba(0,0,0,.18) 0, rgba(0,0,0,0) 55%),
+    linear-gradient(155deg, #D23B3E 0%, #C93538 45%, #A5272B 100%);
+  box-shadow: 0 1px 2px rgba(120,24,28,.18), 0 12px 28px rgba(165,39,43,.28);
+}
+[data-theme="dark"] .balance-card { box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 28px rgba(0,0,0,.35); }
+.balance-card .text-ink-3, .balance-card .text-ink-2 { color: rgba(255,255,255,.8); }
 .field { display: flex; min-width: 0; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink2); }
 .field input, .field select, .field textarea, .picker-field { width: 100%; min-width: 0; min-height: 52px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 12px 14px; font: inherit; font-size: 16px; }
 .field input::placeholder, .field textarea::placeholder { color: var(--ink3); }

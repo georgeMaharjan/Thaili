@@ -13,9 +13,9 @@ export function Accounts({ v }: { v: V }) {
     <div className="flex flex-1 flex-col overflow-hidden">
       <TopBar onBack={v.accountsBack} title={v.t.accounts} />
       <div className="flex flex-1 flex-col gap-4 overflow-auto px-5 pt-2 pb-[104px]">
-        <div className="flex flex-col gap-1.5">
-          <span className="flex items-center gap-1.5"><span className={LABEL}>{v.t.totalAcross}</span><BalEye v={v} /></span>
-          <Hero value={v.totalBal} fs={v.balFs} />
+        <div className="balance-card flex flex-col gap-1.5 rounded-[20px] px-5 pt-3 pb-4">
+          <span className="flex items-center justify-between gap-1.5"><span className="text-[13px] font-semibold uppercase tracking-[.08em] text-ink-2">{v.t.totalAcross}</span><BalEye v={v} /></span>
+          <Hero value={v.totalBal} fs={v.balFs} rs="text-[20px] opacity-80" />
           <span className="truncate text-[13px] leading-[1.5] text-ink-2">{v.totalMeta}</span>
         </div>
 

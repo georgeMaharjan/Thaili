@@ -89,7 +89,7 @@ export function Insights({ v }: { v: V }) {
       <header className="flex flex-none flex-col gap-3 px-5 pt-4 pb-3"><h1 className="font-display text-[28px] font-bold">{v.t.insights}</h1><Ranges v={v} /></header>
       <div className="flex flex-1 flex-col gap-6 overflow-auto px-5 pt-2 pb-[48px]">
 
-        <div className="flex flex-col gap-2 rounded-[20px] bg-surface-2 p-5">
+        <div className={cx(CARD,"flex flex-col gap-2 p-5")}>
           <span className="text-[14px] font-semibold text-ink-2">Income and expenses · {v.rangeLabel}</span>
           <div className="grid grid-cols-2 gap-4 pt-2">
             <button onClick={v.toFlowIn} className="press self-start text-left">
@@ -107,18 +107,18 @@ export function Insights({ v }: { v: V }) {
           <span className="text-[12px] text-ink-3">Transfers between your accounts are excluded.</span>
         </div>
 
-        {!!v.debtRecords.length && <button type="button" onClick={v.toDebts} className="press flex min-h-[64px] items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-left">
+        {!!v.debtRecords.length && <button type="button" onClick={v.toDebts} className={cx(CARD,"press flex min-h-[64px] items-center justify-between gap-3 px-4 py-3 text-left")}>
           <span><strong className="block text-[14px]">Borrowed & lent</strong><span className="text-[12px] text-ink-3">View {v.debtRecords.length} records and repayments</span></span><Chevron />
         </button>}
 
-        <section className={cx("flex flex-col gap-3 rounded-2xl p-4",v.budgetOver?"bg-tint-w":"bg-tint-g")}>
+        <section className={cx(CARD,"flex flex-col gap-3 p-4",v.budgetOver&&"border-warn/40 bg-tint-w")}>
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-1">
               <span className="text-[14px] font-semibold">{v.budgetOver?"Over budget":"Budget remaining"}</span>
             </div>
             <span className="flex-none font-display text-[24px] font-bold tabular-nums" style={{color:v.budgetOver?"var(--warnInk)":"var(--pos)"}}>{v.budgetOver?v.budgetOverspent:v.budgetRemaining}</span>
           </div>
-          <div className="h-[7px] overflow-hidden rounded-full bg-surface/70"><div className="h-full rounded-full" style={{ width: v.budgetProgress, background: v.budgetOver ? "var(--warn)" : "var(--pos)" }} /></div>
+          <div className="h-[7px] overflow-hidden rounded-full bg-bar-track"><div className="h-full rounded-full" style={{ width: v.budgetProgress, background: v.budgetOver ? "var(--warn)" : "var(--pos)" }} /></div>
           <div className="flex justify-between gap-3 text-[12px] tabular-nums text-ink-3"><span>Used {v.budgetSpent}</span><span>Budget {v.budgetLimit}</span></div>
         </section>
 

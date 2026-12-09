@@ -40,7 +40,7 @@ export const P = {
 };
 
 // Class sets repeated across screens.
-export const CARD = "rounded-card border border-line bg-surface";
+export const CARD = "rounded-card border border-line bg-surface shadow-card";
 export const H1 = "font-display text-[28px] font-bold leading-[1.18] tracking-[-0.015em]";
 export const SUB = "text-pretty text-[14px] leading-[1.6] text-ink-2";
 export const LABEL = "text-[13px] font-semibold text-ink-3";

@@ -1,7 +1,7 @@
 import type { HomeScreenModel as V } from "../features/home/screen-model";
 // Balance-led Home and native manual-entry form.
 import { Picker } from "@/components/sheet";
-import { AccountLogo,Bar,Btn,CARD,Chevron,Chips,HeadLink,Hero,Icon,IconBtn,P,Pull,Section,TopBar,TxCard,cx } from "@/components/ui";
+import { AccountLogo,Bar,Btn,CARD,Chevron,Chips,HeadLink,Hero,Icon,IconBtn,P,Pull,Section,Tile,TopBar,TxCard,cx } from "@/components/ui";
 
 export function Home({ v }: { v: V }) {
   return <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -11,11 +11,11 @@ export function Home({ v }: { v: V }) {
     </header>
     <Pull onRefresh={v.refreshTransactions} className="min-h-0 flex-1">
       <div className="flex flex-col gap-6 px-5 pb-[48px]">
-        <section className="balance-card rounded-[20px] px-5 py-3" aria-label="Account balances">
-          <div className="flex items-center justify-between"><span className="text-[15px] font-medium">{v.haveLabel}</span><button onClick={v.toggleBal} aria-label={v.balEyeLabel} className="press flex size-[44px] items-center justify-center"><Icon d={v.balEyeD} size={19} /></button></div>
-          <Hero value={v.totalBal} fs="32px" rs="text-[16px]" />
-          <div className="mt-3 grid grid-cols-2 gap-3 border-t border-white/15 pt-3">
-            {[{label:"Spent this month", total:v.homeSpentCompact, tap:v.toTxns},{label:"Savings balance", total:v.homeSavingsTotal, tap:v.manageHomeAccounts}].map((g) => <button key={g.label} onClick={g.tap} className="press min-h-[42px] text-left"><span className="block text-[12px] text-ink-2">{g.label}</span><span className="break-words font-display text-[20px] font-semibold tabular-nums">{g.total}</span></button>)}
+        <section className="balance-card rounded-[20px] px-5 pt-4 pb-3" aria-label="Account balances">
+          <div className="flex items-center justify-between"><span className="text-[13px] font-semibold uppercase tracking-[.08em] text-ink-2">{v.haveLabel}</span><button onClick={v.toggleBal} aria-label={v.balEyeLabel} className="press flex size-[44px] items-center justify-center"><Icon d={v.balEyeD} size={19} /></button></div>
+          <Hero value={v.totalBal} fs="36px" rs="text-[16px] opacity-80" />
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {[{label:"Spent this month", total:v.homeSpentCompact, tap:v.toTxns},{label:"Savings balance", total:v.homeSavingsTotal, tap:v.manageHomeAccounts}].map((g) => <button key={g.label} onClick={g.tap} className="press min-h-[42px] rounded-2xl bg-white/12 px-3 py-2 text-left ring-1 ring-white/15 ring-inset"><span className="block text-[12px] text-ink-2">{g.label}</span><span className="break-words font-display text-[20px] font-semibold tabular-nums">{g.total}</span></button>)}
           </div>
           <button type="button" onClick={v.toggleHomeAccounts} aria-expanded={v.homeAccountsOpen} aria-controls="home-accounts-list" className="press mt-3 flex min-h-[44px] w-full items-center justify-between border-t border-white/15 pt-3 text-left text-[13px] font-semibold text-ink-2"><span>{v.homeAccountsHeading}</span><Icon d={P.expand} size={17} className={cx("transition-transform motion-reduce:transition-none",v.homeAccountsOpen&&"rotate-180")} /></button>
           <div id="home-accounts-list" role="region" aria-label={v.homeAccountsHeading} hidden={!v.homeAccountsOpen}>
@@ -33,18 +33,18 @@ export function Home({ v }: { v: V }) {
         </section>
         {v.showReviewBanner && <div className="flex items-center rounded-2xl bg-tint-u"><button onClick={v.toReviewStack} className="press flex min-w-0 flex-1 items-center gap-3 p-4 pr-1 text-left"><span className="flex min-w-[32px] items-center justify-center rounded-lg bg-uncat px-2 py-1 text-[16px] font-semibold text-canvas">{v.reviewCount}</span><span className="flex-1"><strong className="block text-[15px]">Ready to sort</strong><span className="text-[13px] text-ink-2">Give new entries a category or note</span></span><Chevron /></button><IconBtn d={P.close} label="Dismiss" onClick={v.dismissReviewBanner} size={18} className="mr-1 text-ink-3" /></div>}
         <Section title={v.t.goals} action={<HeadLink onClick={v.toGoal}>Manage</HeadLink>} className="gap-3">
-          <button onClick={v.toGoal} className="press flex min-h-[64px] w-full items-center justify-between rounded-2xl bg-tint-g px-4 py-3 text-left"><strong className="text-[15px]">Monthly savings goal</strong><strong className="font-display text-[20px]">{v.homeSavingsTarget}</strong></button>
-          {v.homeGoals.slice(0,2).map((g, i: number) => <button key={i} onClick={g.tap} className="press flex flex-col gap-3 rounded-2xl bg-tint-g p-4"><span className="flex w-full items-center justify-between gap-3"><strong className="min-w-0 truncate text-[15px]">{g.name}</strong><span className="text-[13px] text-ink-2">{g.pct}</span></span><Bar width={g.width} color="var(--pos)" className="h-[6px] w-full rounded-full" /><span className="text-[13px] text-ink-2">{g.got} of Rs {g.target}</span></button>)}
+          <button onClick={v.toGoal} className={cx(CARD,"press flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left")}><Tile d={P.wallet} tint="var(--tintG)" fg="var(--pos)" /><span className="min-w-0 flex-1"><strong className="block text-[15px]">Monthly savings goal</strong><span className="text-[12px] text-ink-3">Target to set aside</span></span><strong className="font-display text-[20px] tabular-nums">{v.homeSavingsTarget}</strong></button>
+          {v.homeGoals.slice(0,2).map((g, i: number) => <button key={i} onClick={g.tap} className={cx(CARD,"press flex flex-col gap-3 p-4 text-left")}><span className="flex w-full items-center justify-between gap-3"><strong className="min-w-0 truncate text-[15px]">{g.name}</strong><span className="rounded-full bg-tint-g px-2 py-0.5 text-[12px] font-semibold text-pos">{g.pct}</span></span><Bar width={g.width} color="var(--pos)" className="h-[6px] w-full rounded-full" /><span className="text-[13px] text-ink-2">{g.got} of Rs {g.target}</span></button>)}
         </Section>
         {!!v.homeDebts.length && <Section title="Borrowed & lent" className="gap-3">
-          {v.homeDebts.map(d => <button key={d.id} type="button" onClick={d.tap} className="press flex flex-col gap-2 rounded-2xl bg-surface-2 p-4 text-left">
+          {v.homeDebts.map(d => <button key={d.id} type="button" onClick={d.tap} className={cx(CARD,"press flex flex-col gap-2 p-4 text-left")}>
             <span className="flex items-center justify-between gap-3"><span className="min-w-0 truncate text-[14px] font-semibold">{d.kindLabel} {d.party}</span><span className="flex-none text-[12px] text-ink-3">{d.status}</span></span>
             <Bar width={d.progress} color="var(--pos)" className="h-[6px] w-full rounded-full" />
             <span className="text-[12px] text-ink-3">{d.paid} of {d.principal} repaid · {d.remaining} remaining</span>
           </button>)}
         </Section>}
         <Section title="Monthly budget">
-          <button onClick={v.toBudget} className={cx("press flex w-full flex-col gap-3 rounded-2xl p-4 text-left",v.homeBudgetOver?"bg-tint-w":"bg-surface-2")}>
+          <button onClick={v.toBudget} className={cx(CARD,"press flex w-full flex-col gap-3 p-4 text-left",v.homeBudgetOver&&"border-warn/40 bg-tint-w")}>
             <div className="grid w-full grid-cols-2 gap-3"><span className="text-[13px] text-ink-2">Available<strong className="mt-1 block font-display text-[20px] text-ink">{v.homeBudgetAvailable}</strong></span><span className="text-[13px] text-ink-2">Used<strong className="mt-1 block font-display text-[20px] text-ink">{v.homeBudgetUsed}</strong></span></div>
             <Bar width={v.homeBudgetWidth} color={v.homeBudgetOver?"var(--warnInk)":"var(--navy)"} className="h-[6px] w-full rounded-full" />
             <span className="flex w-full items-center justify-between gap-2 text-[12px] text-ink-3"><span className="truncate">{v.homeBudgetOver?"Over budget · "+v.homeBudgetOverAmount:v.homeBudgetRule}</span><Chevron /></span>
