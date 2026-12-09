@@ -132,7 +132,6 @@ export function Cta({ onClick, bg, fg, className, children }: {
   );
 }
 
-/** Centred text link under a call to action. */
 /** On/off switch drawn from the view model's `justify` and `track`. */
 export function Toggle({ t, small }: { t: ToggleModel; small?: boolean }) {
   return (
@@ -228,7 +227,6 @@ export const Amount = ({ fg, className = "text-[15px]", children }: { fg?: strin
   <span className={cx("flex-none whitespace-nowrap font-display font-semibold tabular-nums", className)} style={{ color: fg }}>{children}</span>
 );
 
-/** Icon tile, a title over a sub-line, and whatever goes on the right. `look` has icon/tint/ifg. */
 export const Bar = ({ width, color, className }: { width: string; color: string; className: string }) => (
   <div className={cx("overflow-hidden bg-bar-track", className)}>
     <div className="h-full" style={{ width, background: color }} />
