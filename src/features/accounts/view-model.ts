@@ -77,11 +77,12 @@ export function accountsViewModel(app: Pick<AppController, "back" | "patch" | "g
       tap: () => app.patch({ newSrcKind: k.key, newSrcName: "", newSrcColor: k.dot, newSrcField: k.key === "manual" ? "amt" : s.newSrcField })
     })),
     newSrcPickLabel: newKind.key === "manual" ? "Which one" : "Which " + newKind.label.toLowerCase(),
+    newSrcPickPlaceholder: np ? "बैंक वा वालेट छान्नुहोस्" : "Choose a bank or wallet",
     newSrcUsesPicker: newKind.key !== "manual",
     newSrcName: s.newSrcName || (s.editSrcKey ? "Account" : "New account"),
     newSrcColor: s.newSrcColor || newKind.dot,
     newSrcColors: ACCOUNT_COLORS.map(color => ({ color, selected: (s.newSrcColor || newKind.dot) === color, tap: () => app.patch({ newSrcColor: color }) })),
-    newSrcNameOptions: newKind.names,
+    newSrcNameOptions: newKind.names.map(name => ({ value: name, label: name, account: { key: "", name, type: newKind.type, dot: s.newSrcColor || newKind.dot } })),
     pickSrcName: (event: { target: { value: string } }) => {
       if (newKind.names.includes(event.target.value)) app.patch({ newSrcName: event.target.value });
     },

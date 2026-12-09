@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { NEPAL_BFIS } from "./nepal-bfis.ts";
-import { INSTITUTIONS, institutionForAccount, institutionForName } from "./institutions.ts";
+import { readdirSync } from "node:fs";
+import { INSTITUTIONS, institutionForAccount, institutionForName, institutionLogo } from "./institutions.ts";
 import { allMoneyPackages, detectMoneyApps, rememberMoneyPackages } from "./money-apps.ts";
 import { bankOf, nativeRules, parseSms } from "./sms.ts";
 import { notificationInbox } from "./notification-transactions.ts";
@@ -59,3 +60,8 @@ assert.deepEqual(detectMoneyApps([{ pkg: "com.example.support", label: "Support 
   { pkg: "com.example.video", label: "Prime Video" }, { pkg: "com.example.calculator", label: "Finance Calculator" }]), []);
 assert.equal(INSTITUTIONS.filter(i => i.kind === "wallet").length, 15);
 console.log("NRB catalog: all 106 institutions, manual choices, identity separation and SMS/push capture fixtures pass");
+
+// Every bundled logo belongs to an institution, and every institution with a logo has its file.
+const logoFiles = new Set(readdirSync(new URL("../../public/logos/", import.meta.url)));
+assert.deepEqual(INSTITUTIONS.filter(i => institutionLogo(i) && !logoFiles.has(i.key + ".webp")).map(i => i.key), []);
+assert.deepEqual([...logoFiles].filter(f => !INSTITUTIONS.some(i => institutionLogo(i) === "/logos/" + f)), []);

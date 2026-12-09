@@ -71,8 +71,10 @@ app.renderVals().pickSrcName({ target: { value: "Unknown Bank" } });
 assert.equal(app.state.newSrcName, NEPAL_BFIS.at(-1)!.name);
 app.renderVals().pickSrcName({ target: { value: "Prime Commercial Bank" } });
 const accountForm = renderToStaticMarkup(createElement(Screens, { v: app.renderVals() }));
-assert.ok(accountForm.includes('aria-label="Which bank"'));
-for (const institution of NEPAL_BFIS) assert.ok(accountForm.includes('value="' + institution.name.replace(/&/g, "&amp;") + '"'));
+assert.ok(accountForm.includes('aria-label="Choose a bank or wallet"'));
+assert.ok(accountForm.includes(">Prime Commercial Bank<"));
+const pickable = app.renderVals().newSrcNameOptions.map(o => o.value);
+for (const institution of NEPAL_BFIS) assert.ok(pickable.includes(institution.name));
 app.renderVals().newSrcCreate();
 assert.equal(institutionForAccount(app.state.sources.at(-1)!)?.key, "prime");
 

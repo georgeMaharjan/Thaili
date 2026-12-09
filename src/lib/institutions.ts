@@ -76,6 +76,11 @@ export const INSTITUTIONS: Institution[] = [
   }),
 ];
 
+// Bundled marks live in public/logos/<key>.webp (from each institution's Play Store app or website).
+// These have no usable published mark and keep the monogram.
+const NO_LOGO = new Set(["prabhupay", "qrpay", "nepalsharemarkets", "capitalmerchant", "sanjeevani"]);
+export const institutionLogo = (institution: Institution) => NO_LOGO.has(institution.key) ? undefined : `/logos/${institution.key}.webp`;
+
 // Specific identities win: "NIC Asia Laghubitta" must not become "NIC Asia Bank".
 // This also distinguishes Prabhu Pay from Prabhu Bank and NMB's microfinance subsidiary.
 export function institutionForName(name: string) {

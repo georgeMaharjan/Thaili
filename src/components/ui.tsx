@@ -2,7 +2,7 @@
 // Tailwind theme tokens (see @theme in globals.css); colours that depend on state
 // arrive ready-made from the view model in lib/logic.tsx.
 import { useRef,useState,type CSSProperties,type ReactNode } from "react";
-import { institutionForAccount } from "../lib/institutions";
+import { institutionForAccount, institutionLogo } from "../lib/institutions";
 
 // The composed application model is inferred from checked feature builders.
 export type V = import("../features/view-model").AppViewModel;
@@ -220,9 +220,12 @@ export function Tile({ d, tint, fg, className = "size-[36px]", size = 19, sw = 1
 /** Offline institution mark; unknown/manual accounts keep their familiar symbol. */
 export function AccountLogo({ account, size = 36 }: { account: { key: string; name: string; base?: string; type: string; dot: string }; size?: number }) {
   const institution = institutionForAccount(account);
-  if (!institution) return <Tile d={/wallet/i.test(account.type) ? P.wallet : /manual/i.test(account.type) ? "M10 4h4v16h-4zM4 10h16v4H4z" : "M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6"} tint={account.dot + "20"} fg={account.dot} size={Math.round(size * .52)} className="flex-none rounded-xl" />;
-  const monogram = institution.key === "esewa" ? "eS" : institution.key === "nic" ? "NA" : institution.key === "scb" ? "SC" : institution.key.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase();
-  return <span aria-hidden="true" className="flex flex-none items-center justify-center rounded-xl font-display font-extrabold tracking-[-.06em]" style={{ width: size, height: size, background: account.dot + "20", color: account.dot, fontSize: Math.round(size * .36) }}>{monogram}</span>;
+  if (!institution) return <span aria-hidden="true" className="flex flex-none items-center justify-center rounded-xl border border-line bg-surface" style={{ width: size, height: size, color: account.dot }}><Icon d={/wallet/i.test(account.type) ? P.wallet : /manual/i.test(account.type) ? "M10 4h4v16h-4zM4 10h16v4H4z" : "M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6"} size={Math.round(size * .52)} sw={1.9} /></span>;
+  const logo = institutionLogo(institution);
+  // eslint-disable-next-line @next/next/no-img-element -- static export, images are unoptimized anyway
+  if (logo) return <img src={logo} alt="" aria-hidden="true" width={size} height={size} loading="lazy" decoding="async" className="flex-none rounded-xl border border-line bg-white object-cover" style={{ width: size, height: size }} />;
+  const monogram = institution.key.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase();
+  return <span aria-hidden="true" className="flex flex-none items-center justify-center rounded-xl border border-line bg-surface font-display font-extrabold tracking-[-.06em]" style={{ width: size, height: size, color: account.dot, fontSize: Math.round(size * .36) }}>{monogram}</span>;
 }
 
 export const Amount = ({ fg, className = "text-[15px]", children }: { fg?: string; className?: string; children: ReactNode }) => (

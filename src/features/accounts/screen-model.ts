@@ -46,6 +46,7 @@ export type AccountsScreenModel = Pick<AppViewModel,
   "newSrcUsesPicker" |
   "newSrcName" |
   "newSrcNameOptions" |
+  "newSrcPickPlaceholder" |
   "pickSrcName" |
   "newSrcOpeningNote" |
   "newSrcPickLabel" |

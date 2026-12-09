@@ -94,13 +94,13 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
 /** Native-feeling replacement for <select>: a field that opens a sheet of choices.
  * onChange gets the same { target: { value } } shape a select change event has. */
-export function Picker({ label, value, options, placeholder, onChange, className }: {
+export function Picker({ label, value, options, placeholder, onChange, className, disabled }: {
   label?: string; value: string; options: { value: string; label: string; account?: { key: string; name: string; base?: string; type: string; dot: string } }[]; placeholder?: string;
-  onChange: (e: { target: { value: string } }) => void; className?: string;
+  onChange: (e: { target: { value: string } }) => void; className?: string; disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const current = options.find(o => o.value === value);
-  const field = <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={label ? undefined : placeholder}
+  const field = <button type="button" onClick={() => setOpen(true)} disabled={disabled} aria-haspopup="dialog" aria-label={label ? undefined : placeholder}
     className={cx("press flex min-h-[52px] w-full min-w-0 items-center justify-between gap-2 text-left", className)}>
     <span className="flex min-w-0 items-center gap-2">{current?.account && <AccountLogo account={current.account} size={32} />}<span className={cx("truncate", !current && "text-ink-3")}>{current?.label ?? placeholder}</span></span>
     <Icon d={P.expand} size={18} className="text-ink-3" />
