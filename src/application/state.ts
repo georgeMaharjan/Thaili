@@ -22,7 +22,7 @@ export type AppState = {
   saveTarget: number; ess: Record<string, boolean>; stackIdx: number;
   detailId: string | null; from: Screen; srcFrom: Screen;
   rawOpen: boolean; editing: boolean; deleting: boolean; range: "Daily" | "Weekly" | "Monthly";
-  insCatsAll: boolean; ruleEdit: RuleDraft | null;
+  insCatsAll: boolean; insTrend: "spend" | "flow"; insBreak: "category" | "account"; ruleEdit: RuleDraft | null;
   addEntry: string; addCat: string; addSrc: string; addDir: "debit" | "credit";
   addKind: AddKind; addParty: string; addDebtId: string | null; addTransferId: string | null;
   addNote: string; addError: string; discardAdd: boolean;
@@ -66,7 +66,7 @@ export function initialState(): AppState {
     picked: ["food", "transport", "grocery", "bills", "shopping", "health"],
     saveTarget: 0, ess: {}, stackIdx: 0, detailId: null, from: "txns", srcFrom: "insights",
     rawOpen: false, editing: false, deleting: false,
-    range: "Monthly", insCatsAll: false, ruleEdit: null, addEntry: "", addCat: "", addSrc: "", addDir: "debit", addKind: "Expense", addParty: "", addDebtId: null, addTransferId: null, addNote: "", addError: "", discardAdd: false,
+    range: "Monthly", insCatsAll: false, insTrend: "spend", insBreak: "category", ruleEdit: null, addEntry: "", addCat: "", addSrc: "", addDir: "debit", addKind: "Expense", addParty: "", addDebtId: null, addTransferId: null, addNote: "", addError: "", discardAdd: false,
     srcKey: null, toast: null, undoState: null, appVersion: "", update: null, updateBusy: false, homeAccountsOpen: true, perms: [false, false], // real device state; see refreshPerms()
     appLock: false, locked: false, unlockBusy: false, unlockError: null, notifMode: "On",
     detTails: {}, scanTx: [], scanResult: null, scanOrphans: 0, smsSince: null, notificationSince: null, captureStartAt: null,

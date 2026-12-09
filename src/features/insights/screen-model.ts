@@ -23,9 +23,6 @@ export type InsightsScreenModel = Pick<AppViewModel,
   "baseSetupNote" |
   "baseStatus" |
   "baseStatusFg" |
-  "catMore" |
-  "catMoreLabel" |
-  "catRowsShown" |
   "editLabel" |
   "flowBig" |
   "flowBigFg" |
@@ -85,6 +82,40 @@ export type InsightsScreenModel = Pick<AppViewModel,
   "savSurW" |
   "savSurWord" |
   "spendingTrend" |
+  "trendModes" |
+  "trendFlow" |
+  "flowBars" |
+  "flowRate" |
+  "flowRateFg" |
+  "flowLegend" |
+  "flowCaption" |
+  "flowSummary" |
+  "paceShown" |
+  "bills" |
+  "billsTitle" |
+  "billsCaption" |
+  "paceTitle" |
+  "paceStatus" |
+  "paceStatusFg" |
+  "paceStatusBg" |
+  "paceSpent" |
+  "paceBudget" |
+  "paceLine" |
+  "paceIdeal" |
+  "paceProjection" |
+  "paceToday" |
+  "paceBudgetTop" |
+  "paceAxis" |
+  "paceSentence" |
+  "paceSummary" |
+  "paceLegend" |
+  "breakTitle" |
+  "breakModes" |
+  "breakRows" |
+  "breakMore" |
+  "breakMoreLabel" |
+  "breakEmpty" |
+  "breakCaption" |
   "trendTicks" |
   "trendAvg" |
   "trendAvgLabel" |
