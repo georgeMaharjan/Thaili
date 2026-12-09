@@ -49,7 +49,7 @@ try {
   assert.equal(app.state.sources.length, 2, "turning SMS on must not change accounts");
   const senders = captureConfiguration(app.state).senders, permissions = [...app.state.perms];
   app.renderVals().bankSmsBack(); assert.equal(app.state.screen, "settings");
-  app.renderVals().settingRows.find(row => row.label === "Thaili transaction alerts")!.tap();
+  app.renderVals().settingRows.find(row => row.label === "Thaili notifications")!.tap();
   assert.equal(app.state.notifMode, "Off");
   assert.deepEqual(app.state.perms, permissions, "Thaili's outgoing alerts do not change incoming capture permissions");
   assert.deepEqual(captureConfiguration(app.state).senders, senders, "turning Thaili alerts off keeps selected bank capture");

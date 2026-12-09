@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { accountBalances, monthlyBudget, monthlySavingsRate, essentialMonthly, type PeriodEntry } from "./finance.ts";
+import { accountBalances, monthlyBudget, monthlySavingsRate, essentialMonthly, spendLimit, type PeriodEntry } from "./finance.ts";
 
 const month = { y: 2083, m: 5, d: 31 };
 const entry = (dir: string, src: string, amt: number, to: string | null = null, age = 0): PeriodEntry => ({
@@ -35,3 +35,7 @@ assert.equal(monthlySavingsRate([], roles, month), 0);
 assert.equal(essentialMonthly([entry("debit", "spend", 300, null, 1), entry("debit", "spend", 600, null, 3),
   entry("debit", "spend", 900), entry("credit", "spend", 900, null, 1)], ["bills"], month), 300);
 console.log("finance: opening cutoffs, transfer conservation, paisa, budgets and net savings pass");
+
+assert.equal(spendLimit({ expenseGoalSet: false, expenseGoalMode: "amount", expenseGoalValue: 0 }, { income: 1000, freeToSpend: 800 }), 800);
+assert.equal(spendLimit({ expenseGoalSet: true, expenseGoalMode: "percent", expenseGoalValue: 33 }, { income: 1000.1, freeToSpend: 0 }), 330.03);
+assert.equal(spendLimit({ expenseGoalSet: true, expenseGoalMode: "amount", expenseGoalValue: 40000 }, { income: 0, freeToSpend: 0 }), 40000);

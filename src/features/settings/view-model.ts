@@ -114,12 +114,12 @@ export function settingsViewModel(app: Pick<AppController, "patch" | "go" | "aut
       { group: "data", icon: IC.lock, label: privacyTitle, meta: np ? "थैलीले तपाईंको डेटा कसरी प्रयोग गर्छ" : "How Thaili handles your data", value: "", tap: () => app.go("privacy") },
       {
         group: "app",
-        icon: IC.bell, label: np ? "थैलीका कारोबार सूचना" : "Thaili transaction alerts",
+        icon: IC.bell, label: np ? "थैलीका सूचना" : "Thaili notifications",
         on: s.notifMode !== "Off",
         toggle: { justify: s.notifMode === "Off" ? "flex-start" : "flex-end", track: s.notifMode === "Off" ? "var(--line)" : "var(--action)" },
         meta: s.notifMode === "Off"
-          ? (np ? "सूचना र दैनिक सम्झना रोकिएका छन्।" : "Alerts and daily reminder are paused.")
-          : (np ? "कारोबार सूचना र दैनिक ९ बजे समीक्षा सम्झना" : "Transaction alerts and a daily 9:00 review reminder"),
+          ? (np ? "सबै सूचना रोकिएका छन्।" : "All notifications are paused.")
+          : (np ? "कारोबार, बजेट, बिल, साप्ताहिक सारांश र दैनिक ९ बजे सम्झना" : "Transactions, budget, bills, weekly summary and a 9:00 daily reminder"),
         value: "", tap: () => {
           const on = s.notifMode === "Off";
           void captureNotifications(on, true).then(() => syncDailyReviewReminder(on && s.setupComplete, false, s.lang)).catch(console.warn);

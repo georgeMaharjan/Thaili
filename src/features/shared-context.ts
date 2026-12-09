@@ -4,7 +4,7 @@ import { primaryOf, type Account, type DatedTransaction } from "../domain/models
 import { monthKey } from "../lib/bs";
 import { calendarAt } from "../lib/calendar";
 import { numericEntry } from "../lib/numeric-entry";
-import { accountBalances, monthlyBudget } from "../lib/finance";
+import { accountBalances, monthlyBudget, paisa, rupees, spendLimit } from "../lib/finance";
 import { balRs, fmt } from "../lib/format";
 import { inReviewWindow, needsReview } from "../lib/nav";
 
@@ -17,9 +17,7 @@ export function sharedContext(app: Pick<AppController, "state" | "go" | "patch" 
   const balance = (key: string | null) => balances[key || ""] || 0;
   const budget = monthlyBudget(s.tx, TODAY_BS, DAYS_IN_MONTH, s.saveTarget);
   const { income, spent, daysLeft, lastDay } = budget;
-  const freeToSpend = s.expenseGoalSet
-    ? (s.expenseGoalMode === "percent" ? Math.round(income * s.expenseGoalValue / 100 * 100) / 100 : s.expenseGoalValue)
-    : budget.freeToSpend;
+  const freeToSpend = spendLimit(s, budget);
   const remaining = freeToSpend - spent;
   const allowance = Math.max(0, Math.round(remaining / daysLeft / 10) * 10);
   const T = L[s.lang] || L.EN;
@@ -39,7 +37,7 @@ export function sharedContext(app: Pick<AppController, "state" | "go" | "patch" 
   const scanGroups = Object.values(s.scanTx.reduce<Record<string, { m: string; dir: string; n: number; amt: number; cat?: string | null }>>((g, t) => {
     const k = t.dir + "|" + t.m;
     const x = g[k] || (g[k] = { m: t.m, dir: t.dir, n: 0, amt: 0, cat: t.cat });
-    x.n++; x.amt += t.amt; if (!t.cat) x.cat = null;
+    x.n++; x.amt = rupees(paisa(x.amt) + paisa(t.amt)); if (!t.cat) x.cat = null;
     return g;
   }, {})).sort((a, b) => b.n - a.n);
   const card = review[Math.min(s.stackIdx, Math.max(0, review.length - 1))];

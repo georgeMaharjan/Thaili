@@ -41,6 +41,10 @@ export function monthlyBudget(entries: PeriodEntry[], month: Bs, daysInMonth: nu
     allowance: Math.max(0, Math.floor(rupees(remaining) / daysLeft / 10) * 10) };
 }
 
+/** The month's spending limit: the user's own goal (amount or % of income) or income left after saving. */
+export const spendLimit = (goal: { expenseGoalSet: boolean; expenseGoalMode: "amount" | "percent"; expenseGoalValue: number }, budget: { income: number; freeToSpend: number }) =>
+  !goal.expenseGoalSet ? budget.freeToSpend : goal.expenseGoalMode === "percent" ? rupees(Math.round(paisa(budget.income) * goal.expenseGoalValue / 100)) : goal.expenseGoalValue;
+
 /** Net money reaching savings over this and the preceding two BS months.
  * Transfers within either role cancel; withdrawals and savings expenses reduce the rate.
  * Openings are stocks, not recurring income. A nonpositive rate has no ETA. */

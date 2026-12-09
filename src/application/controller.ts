@@ -8,12 +8,13 @@ import { createAppViewModel } from "../features/view-model";
 import { AuthenticationSession, authenticationMessage } from "../lib/authentication";
 import { authenticate, installedApps, installUpdate as installUpdateApk, isDevice, permStatus, readNotifications, readSms, readSmsSenders, requestSms, openAppSettings, resetDeviceData, saveFile, setCapture } from "../lib/device";
 import { BackupError, backupName, decodeBackup, encodeBackup } from "../lib/backup";
-import { npDigits } from "../lib/bs";
-import { accountBalances } from "../lib/finance";
+import { bsOf, daysInBsMonth, npDigits } from "../lib/bs";
+import { accountBalances, monthlyBudget, spendLimit } from "../lib/finance";
+import { planAlerts } from "../lib/money-alerts";
 import { hydrated, snapshot } from "../lib/pouch";
 import { rememberMoneyPackages } from "../lib/money-apps";
 import { TABS, backDismissal, gate, needsReview, nextStack } from "../lib/nav";
-import { captureNotifications, syncDailyReviewReminder } from "../lib/notifications";
+import { captureNotifications, syncDailyReviewReminder, syncMoneyAlerts } from "../lib/notifications";
 import { SMS_HISTORY_MS } from "../lib/sms";
 import { checkForUpdate } from "../lib/update";
 import { initializeStore, load, mergeIncoming, save, subscribeStore } from "../lib/store";
@@ -61,9 +62,16 @@ export class AppController extends React.Component<Record<string, never>, AppSta
     if (sources !== s.sources) this.patch({ sources });
     void setCapture(captureConfiguration({ ...s, sources }));
   }
+  /** Budget, weekly and bill notifications follow the ledger; see money-alerts.ts. */
+  syncAlerts() {
+    const s = this.state, today = new Date(), now = bsOf(today);
+    const budget = monthlyBudget(s.tx, now, daysInBsMonth(now.y, now.m), s.saveTarget);
+    const alerts = planAlerts({ tx: s.tx, today, limit: spendLimit(s, budget), spent: budget.spent, np: s.lang === "NP" });
+    void syncMoneyAlerts(s.notifMode !== "Off", alerts).catch(console.warn);
+  }
   openFromNotification = (o: { open: string; at: number }) => {
     if (!this.state.loaded) { this.pendingOpen = o; return; }
-    if (o.open === "weekly") { this.go("home"); return; }
+    if (o.open === "weekly" || o.open === "insights") { this.go("insights", { range: o.open === "weekly" ? "Weekly" : "Monthly" }); return; }
     if (o.open === "daily-review") {
       void Promise.resolve(this.catchUpSms()).then(() => {
         const hasReview = this.state.tx.some(t => needsReview(t, Date.now()));
@@ -360,6 +368,7 @@ export class AppController extends React.Component<Record<string, never>, AppSta
       const ask = prev.loaded && !prev.setupComplete && n.setupComplete;
       void syncDailyReviewReminder(n.setupComplete && n.notifMode !== "Off", ask, n.lang).catch(console.warn);
     }
+    if (n.loaded && n.setupComplete && (!prev.setupComplete || !prev.loaded || prev.tx !== n.tx || prev.notifMode !== n.notifMode || prev.lang !== n.lang || prev.calendarDay !== n.calendarDay)) this.syncAlerts();
     if (n.loaded && n.setupComplete && (!prev.setupComplete || prev.captureStartAt !== n.captureStartAt || prev.smsBanks !== n.smsBanks || prev.smsSenders !== n.smsSenders || (!prev.perms[0] && n.perms[0]))) void this.catchUpSms().catch(console.warn);
     if (n.screen === "bank-sms" && (prev.screen !== n.screen || (!prev.perms[0] && n.perms[0]))) void this.refreshSmsSenders();
     if (prev.theme !== this.state.theme) this.paintBars();

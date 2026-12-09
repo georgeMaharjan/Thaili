@@ -109,7 +109,8 @@ test("a notification tap before load is held until startup finishes", () => {
   assert.deepEqual(app.pendingOpen, { open: "weekly", at: 0 });
   app.patch({ loaded: true, screen: "txns" });
   app.openFromNotification({ open: "weekly", at: 0 });
-  assert.equal(app.state.screen, "home");
+  assert.equal(app.state.screen, "insights");
+  assert.equal(app.state.range, "Weekly");
 });
 
 test("startSetup registers first when there is no user", () => {

@@ -1,5 +1,6 @@
-// Local transaction-review notifications. No cloud registration or remote push.
+// Local notifications: daily check-in and money alerts. No cloud registration or remote push.
 import { Capacitor } from "@capacitor/core";
+import { BILL_ALERTS, BUDGET_ALERT, WEEKLY_ALERT, type MoneyAlert } from "./money-alerts";
 
 // Keep capture permission, and cancel the retired weekly reminder on upgrades.
 export async function captureNotifications(on: boolean, ask = false): Promise<void> {
@@ -32,4 +33,25 @@ export async function syncDailyReviewReminder(on: boolean, ask = false, lang: "E
     isExactNotification: false,
     extra: { open: "daily-review" }
   }] });
+}
+
+const SENT_KEY = "thaili-alerts-sent";
+
+/** Replaces the pending budget, weekly and bill notifications with the current plan (money-alerts.ts). */
+export async function syncMoneyAlerts(on: boolean, alerts: MoneyAlert[]): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  const { LocalNotifications } = await import("@capacitor/local-notifications");
+  await LocalNotifications.cancel({ notifications: [BUDGET_ALERT, WEEKLY_ALERT, ...BILL_ALERTS].map(id => ({ id })) });
+  if (!on || (await LocalNotifications.checkPermissions()).display !== "granted") return;
+
+  let sent: string[] = [];
+  try { sent = JSON.parse(localStorage.getItem(SENT_KEY) || "[]"); } catch { /* unreadable: treat as none sent */ }
+  const due = alerts.filter(a => !a.once || !sent.includes(a.once));
+  if (!due.length) return;
+  await LocalNotifications.schedule({ notifications: due.map(a => ({
+    id: a.id, title: a.title, body: a.body, extra: { open: a.open },
+    schedule: a.weekly ? { on: { weekday: 7, hour: 18, minute: 0 }, repeats: true } : a.at ? { at: a.at, allowWhileIdle: true } : undefined,
+  })) });
+  const posted = due.flatMap(a => a.once ? [a.once] : []);
+  if (posted.length) try { localStorage.setItem(SENT_KEY, JSON.stringify([...sent, ...posted].slice(-24))); } catch { /* private mode */ }
 }
