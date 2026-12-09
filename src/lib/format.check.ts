@@ -1,6 +1,6 @@
 // `node src/lib/format.check.ts`
 import assert from "node:assert/strict";
-import { balHero, balRs, digits10, fmtPhone, initials, spaced, validPhone } from "./format.ts";
+import { balHero, balRs, digits10, fmtPhone, initials, validPhone } from "./format.ts";
 
 // NTC and Ncell: ten digits starting 98, 97 or 96
 for (const ok of ["9841234567", "9761234567", "9651234567"]) assert.ok(validPhone(ok), ok);
@@ -21,10 +21,5 @@ assert.equal(balRs(-1500, true), "Rs ••••");
 assert.equal(balRs(1500, true, true), "Rs ••••••");
 
 // Spacing: one multiplier — side margin 20 is 16 / 20 / 24
-assert.equal(spaced(20, "compact"), 16);
-assert.equal(spaced(20, "default"), 20);
-assert.equal(spaced(20, "airy"), 24);
-assert.equal(spaced(12, "compact"), 9.6);
-assert.equal(spaced(-20, "airy"), -24); // bleed margins scale too
 
 console.log("format: all checks pass");

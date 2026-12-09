@@ -102,22 +102,6 @@ export function transferTo<T extends MatchableSource>(p: { dir: string; rem: str
   return mobile && wallet.acct && mobile.endsWith(String(wallet.acct)) ? wallet : null;
 }
 
-// An identified own-wallet transfer plus its destination credit is stored once.
-// Equal debit and credit amounts alone do not establish that they are a transfer.
-type TransferEntry = { amt: number; src: string; dir: string; to?: string | null; at: string; cat?: string | null; auto?: string | null };
-export function pairTransfers<T extends TransferEntry>(tx: T[]): T[] {
-  const out = tx.slice();
-  tx.filter((c) => c.dir === "credit").forEach((c) => {
-    const i = out.findIndex((d) => d.amt === c.amt && d.src !== c.src
-      && d.dir === "transfer" && d.to === c.src
-      && Math.abs(Date.parse(d.at) - Date.parse(c.at)) <= 900000);
-    if (i < 0) return;
-    out[i] = { ...out[i], dir: "transfer", to: c.src, cat: null, auto: null };
-    out.splice(out.indexOf(c), 1);
-  });
-  return out;
-}
-
 // The same checks, as pattern strings, for the native side that nudges "Review this transaction"
 // while Thaili is closed (android/.../Capture.java). Only the user's own accounts' senders go.
 export const nativeRules = (accounts: (string | MatchableSource)[]) => ({
@@ -130,18 +114,6 @@ export const nativeRules = (accounts: (string | MatchableSource)[]) => ({
 // Prefer notification identity and transaction reference; reference-less cross-channel
 // duplicates must agree on account, amount and direction within three minutes.
 export const isDuplicate = (t: CapturedEntry, existing: CapturedEntry[]) => existing.some(x => duplicateScore(t, x) !== null);
-
-/** Most common last-4 per bank across messages — fills "ending 4821, seen in your messages". */
-export function tailsByBank(msgs: { sender: string; body: string; at: number }[]) {
-  const n: Record<string, Record<string, number>> = {};
-  msgs.map(parseSms).forEach((p) => {
-    if (!p || !p.bank || !p.tail) return;
-    (n[p.bank] ||= {})[p.tail] = (n[p.bank][p.tail] || 0) + 1;
-  });
-  const out: Record<string, string> = {};
-  Object.keys(n).forEach((b) => { out[b] = Object.keys(n[b]).sort((x, y) => n[b][y] - n[b][x])[0]; });
-  return out;
-}
 
 /** A bank must have an account and explicit SMS opt-in; old backups default to no body access. */
 export const enabledSmsBanks = (accounts: (string | MatchableSource)[], selected: string[]) =>

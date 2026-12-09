@@ -30,5 +30,4 @@ export const initials = (name: string) => name.trim().split(/\s+/).filter(Boolea
    touch targets or radii). Side margin 20 becomes 16 / 20 / 24. */
 export const DENSITY = { compact: 0.8, default: 1, airy: 1.2 } as const;
 export type Density = keyof typeof DENSITY;
-export const spaced = (px: number, d: Density) => Math.round(px * (DENSITY[d] ?? 1) * 100) / 100;
 

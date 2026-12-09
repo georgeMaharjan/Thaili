@@ -1,6 +1,6 @@
 // Parser self-check: `node src/lib/sms.check.ts`. Formats from spec §12.1 and the design's samples.
 import assert from "node:assert/strict";
-import { parseSms, sourceFor, isDuplicate, tailsByBank, transferTo, pairTransfers } from "./sms.ts";
+import { parseSms, sourceFor, isDuplicate, transferTo } from "./sms.ts";
 
 const at = Date.parse("2026-09-24T10:00:00Z");
 const p = (sender: string, body: string) => parseSms({ sender, body, at });
@@ -83,17 +83,6 @@ assert.equal(transferTo(p("NICA_ALERT", "Your 270###52401 has been Debited by NP
 assert.equal(transferTo(p("NABIL_ALERT", "Your 098##44344 has been withdrawn by NPR 500.00, Remarks: MPAY FPQR,123")!, own), null);
 assert.equal(transferTo(p("NICA_ALERT", "Your A/C ...4821 is debited by NPR 500.00. Remarks: LoadeSewa/1")!, [{ key: "nic", base: "NIC Asia" }]), null);
 
-// Only an explicitly identified transfer can absorb its matching destination credit.
-const tx = (id: string, src: string, dir: string, amt: number, min: number, to: string | null = null) =>
-  ({ id, src, dir, amt, to, cat: "food", auto: "X", at: new Date(at + min * 60000).toISOString() });
-let pr = pairTransfers([tx("d", "nic", "transfer", 1700, 0, "khalti"), tx("c", "khalti", "credit", 1700, 2), tx("o", "nic", "debit", 50, 1)]);
-assert.deepEqual(pr.map((t) => [t.id, t.dir, t.to, t.cat]), [["d", "transfer", "khalti", null], ["o", "debit", null, "food"]]);
-pr = pairTransfers([tx("d", "nic", "transfer", 1700, 0, "khalti"), tx("c", "khalti", "credit", 1700, 1)]);
-assert.deepEqual(pr.map((t) => [t.id, t.to]), [["d", "khalti"]]);
-assert.equal(pairTransfers([tx("d", "nic", "debit", 1700, 0), tx("c", "khalti", "credit", 1700, 16)]).length, 2);
-assert.equal(pairTransfers([tx("d", "nic", "debit", 1700, 0), tx("c", "nic", "credit", 1700, 1)]).length, 2);
-assert.equal(pairTransfers([tx("purchase", "nic", "debit", 1700, 0), tx("salary", "khalti", "credit", 1700, 1)]).length, 2);
-
 // Dedup: ±3 minutes, same account and amount
 const t = { src: "nic", amt: 100, at: "2026-09-24T10:00:00Z" };
 assert.equal(isDuplicate(t, [{ src: "nic", amt: 100, at: "2026-09-24T10:02:59Z" }]), true);
@@ -104,13 +93,5 @@ assert.equal(isDuplicate({ ...t, dir: "debit", raw: "You paid Rs 100 Ref: ABC123
 assert.equal(isDuplicate({ ...t, id: "same", ch: "App", dir: "debit" }, [{ ...t, id: "same", ch: "App", dir: "debit" }]), true);
 assert.equal(isDuplicate({ ...t, id: "new", ch: "App", dir: "debit" }, [{ ...t, id: "old", ch: "App", dir: "debit" }]), false);
 assert.equal(sourceFor(p("NIC_ALERT", "A/C ...9999 is debited by NPR 5")!, sources), null);
-
-// Tail discovery for onboarding
-assert.deepEqual(tailsByBank([
-  { sender: "NIC_ALERT", body: "A/C ...4821 is debited by NPR 5.00", at },
-  { sender: "NIC_ALERT", body: "A/C ...4821 is credited by NPR 5.00", at },
-  { sender: "+9779800000000", body: "A/C ...1111 is debited by NPR 5.00 NIC ASIA", at },
-  { sender: "NIC_ALERT", body: "A/C ...1111 is debited by NPR 5.00", at },
-]), { nic: "4821" });
 
 console.log("sms parser: all checks pass");

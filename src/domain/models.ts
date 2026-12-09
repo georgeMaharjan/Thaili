@@ -7,7 +7,6 @@ import type { CaptureEvidence } from "../lib/transaction-capture";
 export type Direction = "credit" | "debit" | "transfer";
 export type TransactionPrimary = "Income" | "Expense" | "Loan" | "Lend" | "Transfer";
 export type Channel = "SMS" | "App" | "Manual";
-export type AccountRole = "spending" | "savings" | "";
 export type Account = {
   key: string; name: string; base?: string; short?: string; type: string; dot: string;
   opening: number; openedAt?: string | null; acct?: string | null; packages?: string[];

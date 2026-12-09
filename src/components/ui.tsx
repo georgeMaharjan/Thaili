@@ -133,10 +133,6 @@ export function Cta({ onClick, bg, fg, className, children }: {
 }
 
 /** Centred text link under a call to action. */
-export const TextLink = ({ onClick, className = "p-2 text-ink-3", children }: { onClick: () => void; className?: string; children: ReactNode }) => (
-  <button type="button" onClick={onClick} className={cx("text-center text-[13px] font-semibold", className)}>{children}</button>
-);
-
 /** On/off switch drawn from the view model's `justify` and `track`. */
 export function Toggle({ t, small }: { t: ToggleModel; small?: boolean }) {
   return (
@@ -233,21 +229,6 @@ export const Amount = ({ fg, className = "text-[15px]", children }: { fg?: strin
 );
 
 /** Icon tile, a title over a sub-line, and whatever goes on the right. `look` has icon/tint/ifg. */
-export function ItemRow({ look, title, sub, subFg = "var(--ink3)", right, onClick, className }: {
-  look: { icon: string; tint?: string; ifg?: string }; title: ReactNode; sub: ReactNode; subFg?: string; right?: ReactNode; onClick: () => void; className?: string;
-}) {
-  return (
-    <button type="button" onClick={onClick} className={cx("press flex w-full items-center gap-3", className)}>
-      <Tile d={look.icon} tint={look.tint} fg={look.ifg} />
-      <div className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className="truncate text-[14px] leading-[1.35]">{title}</span>
-        <span className="truncate text-[13px] leading-[1.4]" style={{ color: subFg }}>{sub}</span>
-      </div>
-      {right}
-    </button>
-  );
-}
-
 export const Bar = ({ width, color, className }: { width: string; color: string; className: string }) => (
   <div className={cx("overflow-hidden bg-bar-track", className)}>
     <div className="h-full" style={{ width, background: color }} />
