@@ -4,6 +4,12 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-10
+
+### New
+
+- After an update, Thaili shows what's new in that version once, so you can see the latest features.
+
 ## [1.7.1] - 2026-12-10
 
 ### Fixes
