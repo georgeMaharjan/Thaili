@@ -23,6 +23,14 @@ export function updateFrom(release: unknown, current: string): AppUpdate | null 
   return isNewer(r.tag_name, current) ? { version: r.tag_name.replace(/^v/i, ""), url } : null;
 }
 
+/** The GitHub release notes (the CHANGELOG section) for one version, or "" when there are none. */
+export async function releaseNotes(version: string, get: typeof fetch = fetch): Promise<string> {
+  const res = await get("https://api.github.com/repos/georgeMaharjan/Thaili/releases/tags/v" + version, { headers: { Accept: "application/vnd.github+json" } });
+  if (!res.ok) throw new Error("Release notes failed: " + res.status);
+  const body = ((await res.json()) as { body?: unknown }).body;
+  return typeof body === "string" ? body.trim() : "";
+}
+
 export async function checkForUpdate(current: string, get: typeof fetch = fetch): Promise<AppUpdate | null> {
   const res = await get(LATEST, { headers: { Accept: "application/vnd.github+json" } });
   if (!res.ok) throw new Error("Update check failed: " + res.status);

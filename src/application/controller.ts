@@ -16,7 +16,7 @@ import { rememberMoneyPackages } from "../lib/money-apps";
 import { TABS, backDismissal, gate, needsReview, nextStack } from "../lib/nav";
 import { captureNotifications, syncDailyReviewReminder, syncMoneyAlerts } from "../lib/notifications";
 import { SMS_HISTORY_MS } from "../lib/sms";
-import { checkForUpdate } from "../lib/update";
+import { checkForUpdate, releaseNotes } from "../lib/update";
 import { initializeStore, load, mergeIncoming, save, subscribeStore } from "../lib/store";
 import { CalendarClock } from "./calendar-clock";
 import { CaptureCoordinator, captureConfiguration } from "./capture";
@@ -140,6 +140,20 @@ export class AppController extends React.Component<Record<string, never>, AppSta
       console.warn("[thaili] update check failed", e);
       if (manual) this.flash(np ? "अपडेट जाँच्न सकिएन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।" : "Couldn't check for updates. Check your connection and try again.");
     }
+  };
+  /** After an update, shows that version's release notes once. A fresh install (setup not done) just records the version. */
+  showWhatsNew = async () => {
+    if (!isDevice) return;
+    const KEY = "thaili-seen-version";
+    try {
+      const version = this.state.appVersion || (await CapApp.getInfo()).version;
+      const seen = localStorage.getItem(KEY);
+      if (seen === version) return;
+      if (!this.state.setupComplete) { localStorage.setItem(KEY, version); return; }
+      const notes = await releaseNotes(version);
+      localStorage.setItem(KEY, version); // only once the notes arrived; offline launches try again
+      if (notes) this.patch({ whatsNew: { version, notes } });
+    } catch (e) { console.warn("[thaili] release notes failed", e); }
   };
   installUpdate = async () => {
     const np = this.state.lang === "NP";
@@ -368,6 +382,7 @@ export class AppController extends React.Component<Record<string, never>, AppSta
       const ask = prev.loaded && !prev.setupComplete && n.setupComplete;
       void syncDailyReviewReminder(n.setupComplete && n.notifMode !== "Off", ask, n.lang).catch(console.warn);
     }
+    if (n.loaded && !prev.loaded) void this.showWhatsNew();
     if (n.loaded && n.setupComplete && (!prev.setupComplete || !prev.loaded || prev.tx !== n.tx || prev.notifMode !== n.notifMode || prev.lang !== n.lang || prev.calendarDay !== n.calendarDay)) this.syncAlerts();
     if (n.loaded && n.setupComplete && (!prev.setupComplete || prev.captureStartAt !== n.captureStartAt || prev.smsBanks !== n.smsBanks || prev.smsSenders !== n.smsSenders || (!prev.perms[0] && n.perms[0]))) void this.catchUpSms().catch(console.warn);
     if (n.screen === "bank-sms" && (prev.screen !== n.screen || (!prev.perms[0] && n.perms[0]))) void this.refreshSmsSenders();

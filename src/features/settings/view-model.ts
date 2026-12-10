@@ -171,6 +171,9 @@ export function settingsViewModel(app: Pick<AppController, "patch" | "go" | "aut
         meta: np ? "फोनको थैली डेटा मेटाएर फेरि सुरु गर्नुहोस्" : "Erase this phone’s Thaili data and start over", value: "", danger: true,
         tap: () => app.patch({ resetDataOpen: true }) },
     ],
+    whatsNew: s.whatsNew ? { title: (np ? "थैली " : "What's new in Thaili ") + s.whatsNew.version + (np ? " मा नयाँ के छ" : ""), lines: s.whatsNew.notes.split("\n").map(l => l.replace(/\*\*|`/g, "").trim()).filter(Boolean) } : null,
+    whatsNewDone: np ? "बुझेँ" : "Got it",
+    closeWhatsNew: () => app.patch({ whatsNew: null }),
     resetDataOpen: s.resetDataOpen,
     resetDataTitle: np ? "सबै डेटा मेटाउने?" : "Delete all Thaili data?",
     resetDataDescription: np

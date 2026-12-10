@@ -28,6 +28,15 @@ export default function Screens({ v }: { v: V }) {
     {v.discardAdd && <Sheet title="Discard this entry?" onClose={v.keepAdd}><p className="text-[14px] text-ink-2">Your unfinished transaction has not been saved.</p><Btn onClick={v.keepAdd}>Keep editing</Btn><Btn kind="secondary" onClick={v.discardEntry}>Discard entry</Btn></Sheet>}
     {v.discardGoal && <Sheet title="Discard this goal?" onClose={v.keepGoal}><p className="text-[14px] text-ink-2">Your goal has not been saved.</p><Btn onClick={v.keepGoal}>Keep editing</Btn><Btn kind="secondary" onClick={v.discardGoalEntry}>Discard goal</Btn></Sheet>}
     {v.deleting && <DeleteSheet v={v} />}
+    {v.whatsNew && <Sheet title={v.whatsNew.title} onClose={v.closeWhatsNew}>
+      <div className="flex flex-col gap-2 text-[14px] leading-[1.55] text-ink-2">
+        {v.whatsNew.lines.map((l, i) => /^#+\s/.test(l)
+          ? <h3 key={i} className="pt-1 text-[15px] font-semibold text-ink">{l.replace(/^#+\s*/, "")}</h3>
+          : /^[-*]\s/.test(l) ? <p key={i} className="flex gap-2"><span aria-hidden="true" className="text-action">•</span><span>{l.replace(/^[-*]\s*/, "")}</span></p>
+          : <p key={i}>{l}</p>)}
+      </div>
+      <Btn onClick={v.closeWhatsNew}>{v.whatsNewDone}</Btn>
+    </Sheet>}
     {v.resetDataOpen && <Sheet title={v.resetDataTitle} onClose={v.cancelResetData}>
       <p className="text-pretty text-[14px] leading-[1.6] text-ink-2">{v.resetDataDescription}</p>
       <div className="flex gap-3 pt-1">

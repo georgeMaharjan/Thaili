@@ -44,7 +44,7 @@ export type SettingsScreenModel = Pick<AppViewModel,
   "setLight" |
   "setNp" |
   "settingRows" |
-  "resetDataOpen" | "resetDataTitle" | "resetDataDescription" | "resetDataCancel" | "resetDataConfirmLabel" | "cancelResetData" | "confirmResetData" |
+  "whatsNew" | "whatsNewDone" | "closeWhatsNew" | "resetDataOpen" | "resetDataTitle" | "resetDataDescription" | "resetDataCancel" | "resetDataConfirmLabel" | "cancelResetData" | "confirmResetData" |
   "expenseGoalOpen" | "expenseGoalTitle" | "expenseGoalDescription" | "expenseGoalAmountLabel" | "expenseGoalSaveLabel" | "expenseGoalDraft" | "expenseGoalDraftType" | "expenseGoalOptions" | "cancelExpenseGoal" | "saveExpenseGoal" |
   "settingsBack" | "settingsIsTab" |
   "spacingLabel" |
