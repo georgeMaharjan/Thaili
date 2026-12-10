@@ -217,7 +217,6 @@ export function AccountLogo({ account, size = 36 }: { account: { key: string; na
   const institution = institutionForAccount(account);
   if (!institution) return <span aria-hidden="true" className="flex flex-none items-center justify-center rounded-xl border border-line bg-surface" style={{ width: size, height: size, color: account.dot }}><Icon d={/wallet/i.test(account.type) ? P.wallet : /manual/i.test(account.type) ? "M10 4h4v16h-4zM4 10h16v4H4z" : "M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6"} size={Math.round(size * .52)} sw={1.9} /></span>;
   const logo = institutionLogo(institution);
-  // eslint-disable-next-line @next/next/no-img-element -- static export, images are unoptimized anyway
   if (logo) return <img src={logo} alt="" aria-hidden="true" width={size} height={size} loading="lazy" decoding="async" className="flex-none rounded-xl border border-line bg-white object-cover" style={{ width: size, height: size }} />;
   const monogram = institution.key.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase();
   return <span aria-hidden="true" className="flex flex-none items-center justify-center rounded-xl border border-line bg-surface font-display font-extrabold tracking-[-.06em]" style={{ width: size, height: size, color: account.dot, fontSize: Math.round(size * .36) }}>{monogram}</span>;
