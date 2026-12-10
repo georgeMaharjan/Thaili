@@ -20,7 +20,7 @@ export function backDismissal(s: Record<string, unknown>): Record<string, unknow
   for (const key of ["discardAdd", "discardGoal", "deleting", "calOpen", "filtersOpen"]) {
     if (s[key]) return { [key]: false };
   }
-  for (const key of ["ruleEdit", "rulePrompt", "remarkDraft", "catDeleting"]) {
+  for (const key of ["ruleEdit", "rulePrompt", "remarkDraft", "catDeleting", "whatsNew"]) {
     if (s[key] != null) return { [key]: null };
   }
   if (s.editing) return { editing: false };

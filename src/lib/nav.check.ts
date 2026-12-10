@@ -59,3 +59,4 @@ assert.ok(!inReviewWindow("2026-10-01T09:00:00Z", t0 + 7 * day));
 assert.ok(inReviewWindow(undefined, t0)); // added on this phone, not saved yet: it's new
 
 console.log("nav: all checks pass");
+assert.deepEqual(backDismissal({ whatsNew: { version: "1", notes: "" } }), { whatsNew: null });

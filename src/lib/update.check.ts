@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkForUpdate, isNewer, updateFrom } from "./update.ts";
+import { checkForUpdate, releaseNotes, isNewer, updateFrom } from "./update.ts";
 
 const apk = "https://github.com/georgeMaharjan/Thaili/releases/download/v1.2/thaili.apk";
 const release = (tag: string, url = apk) => ({ tag_name: tag, assets: [{ name: "thaili.apk.sha256", browser_download_url: url + ".sha256" }, { name: "thaili.apk", browser_download_url: url }] });
@@ -31,4 +31,12 @@ test("checkForUpdate reads GitHub's latest release and fails loudly on HTTP erro
   assert.deepEqual(await checkForUpdate("1.1", ok), { version: "1.2", url: apk });
   const down = (async () => new Response("", { status: 503 })) as typeof fetch;
   await assert.rejects(checkForUpdate("1.1", down), /503/);
+});
+
+test("release notes come from the installed version's tag", async () => {
+  let asked = "";
+  const ok = (async (u: string) => { asked = u; return new Response(JSON.stringify({ body: " ### Fixes\n- A fix \n" })); }) as typeof fetch;
+  assert.equal(await releaseNotes("1.7.2", ok), "### Fixes\n- A fix");
+  assert.match(asked, /releases\/tags\/v1\.7\.2$/);
+  await assert.rejects(releaseNotes("1.7.2", (async () => new Response("", { status: 404 })) as typeof fetch), /404/);
 });
