@@ -63,6 +63,9 @@ final class Capture {
         if (!c.optBoolean("notify") || body == null) return;
         try {
             if (re(c.getString("notTxn")).matcher(body).find()) return;
+            // Promotions, OTPs and failed payments are never money, whichever rule would match them.
+            JSONObject n = c.optJSONObject("notification");
+            if (n != null && re(n.getString("ignore")).matcher(body).find()) return;
             String dir = null;
             JSONArray txn = c.getJSONArray("txn");
             for (int i = 0; i < txn.length() && dir == null; i++) {
@@ -71,8 +74,7 @@ final class Capture {
             }
             // Wallet/bank app wording ("Fund transfer of NPR 500 … is successful") rarely matches the
             // SMS sentences; the app parses those with the generic notification rules, so nudge on them too.
-            JSONObject n = c.optJSONObject("notification");
-            if (dir == null && n != null && !re(n.getString("ignore")).matcher(body).find()) {
+            if (dir == null && n != null) {
                 if (re(n.getString("credit")).matcher(body).find()) dir = "credit";
                 else if (re(n.getString("debit")).matcher(body).find()) dir = "debit";
             }

@@ -44,6 +44,9 @@ for (const body of [
   "Payment successful\nOTP is 123456 for NPR 500", "NPR 500 paid. Verification code: 123456",
   "Balance updated\nAvailable balance: NPR 500", "USD 20 paid to SHOP", "You paid Rs 0",
   "You paid Rs 500 and received Rs 200", "Payment successful", "NPR 500",
+  // Khalti promotion (Dec 2026): "receive IME remittance in Khalti and get a chance to win Rs 5,000"
+  "🎉 हरेक दिन रु. ५,००० जित्ने मौका!\nIME रेमिट्यान्स खल्तीमा प्राप्त गर्नुहोस् र रु. ५,००० जित्ने मौका पाउनुहोस्! हरेक दिन १ भाग्यशाली विजेता। डिसेम्बर ९–१४ सम्म।",
+  "Receive remittance and get a chance to win Rs 5,000. Daily 1 lucky winner. Valid till 15 Dec",
 ]) assert.equal(parse(body), null, body);
 assert.equal(transactionReference(cases[0][0]), "ABC12345");
 
