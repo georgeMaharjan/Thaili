@@ -50,7 +50,8 @@ export async function syncMoneyAlerts(on: boolean, alerts: MoneyAlert[]): Promis
   if (!due.length) return;
   await LocalNotifications.schedule({ notifications: due.map(a => ({
     id: a.id, title: a.title, body: a.body, extra: { open: a.open },
-    schedule: a.weekly ? { on: { weekday: 7, hour: 18, minute: 0 }, repeats: true } : a.at ? { at: a.at, allowWhileIdle: true } : undefined,
+    isExactNotification: false, // exact timing would make Android ask for the Alarms & reminders permission
+    schedule: a.weekly ? { on: { weekday: 7, hour: 18, minute: 0 }, repeats: true } : a.at ? { at: a.at } : undefined,
   })) });
   const posted = due.flatMap(a => a.once ? [a.once] : []);
   if (posted.length) try { localStorage.setItem(SENT_KEY, JSON.stringify([...sent, ...posted].slice(-24))); } catch { /* private mode */ }
