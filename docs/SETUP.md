@@ -66,12 +66,34 @@ deletes the app's data. Export a backup first (Settings → Export all data).
 
 ## Release
 
-1. Raise `versionCode` and `versionName` in `android/app/build.gradle`.
-2. `npm run sync`, then `cd android && ./gradlew assembleRelease`. Signing reads `android/keystore.properties`
-   (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; git-ignored). Without it the APK is built unsigned.
-   Sign every release with the same keystore.
-3. Tag the commit `v<versionName>` and publish a GitHub release with the APK attached as `thaili.apk` (plus its
-   `thaili.apk.sha256`).
+Branches: work lands on `develop` through pull requests. `main` is the release (staging) branch: it only moves
+by merging a release-candidate PR, and every release is a tag on `main`. `CHANGELOG.md` is the single list of
+changes; each version's section is also its GitHub release note.
+
+1. **Merge** every PR meant for the release into `develop`.
+2. **List the changes** since the last release:
+   ```bash
+   git log v1.7.1..HEAD --pretty=format:"%h - %s" > release-notes.txt
+   ```
+   Summarise them for users under a new `## [x.y.z] - YYYY-MM-DD` heading in `CHANGELOG.md` (move anything under
+   `[Unreleased]` into it), and delete `release-notes.txt`.
+3. **Bump** `versionCode` and `versionName` in `android/app/build.gradle`, commit with the changelog as
+   `chore: prepare Android x.y.z release`, and push `develop`.
+4. **Open a release-candidate PR** from `develop` to `main` titled `Release x.y.z`, with the changelog section as
+   its description.
+5. **Review** the PR, fix bugs on `develop` (the PR updates itself) and wait for CI.
+6. **Merge** the PR into `main`.
+7. **QA and tag** the merge commit on `main`:
+   - `npm run sync`, then `cd android && ./gradlew assembleRelease`. Signing reads `android/keystore.properties`
+     (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; git-ignored). Without it the APK is built unsigned.
+     Sign every release with the same keystore.
+   - Install the APK on a phone over the previous release and check the changed screens.
+   - Tag `vx.y.z`, push the tag, and publish a GitHub release with the APK attached as `thaili.apk` (plus its
+     `thaili.apk.sha256`). Use that version's `CHANGELOG.md` section as the notes:
+     ```bash
+     awk '/^## \[x.y.z\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md > notes.md
+     gh release create vx.y.z --title "Thaili x.y.z" --notes-file notes.md thaili.apk thaili.apk.sha256
+     ```
 
 The app's update check (Settings → App update) and the website both read the latest GitHub release, so it has to
 follow this naming.
