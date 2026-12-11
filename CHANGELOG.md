@@ -4,19 +4,21 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-11
+
 ### Fixes
 
-- Your monthly expense goal is kept when Thaili is reopened or restored from a backup. Before, it was lost on restart.
-- Category creation dates survive a backup and restore.
-
-### Backups
-
-- Thaili checks every backup can be restored before it saves the file, so a backup it couldn't read back is never written.
-- Restoring refuses oversized files and out-of-range amounts, and ignores unknown fields, with a clear message for each problem. Files edited by a text editor that adds a byte-order mark still restore.
+- Your monthly expense goal now stays set when you reopen Thaili or restore a backup. Before, it was lost every time the app restarted.
+- Category creation dates are kept when you back up and restore.
 
 ### Privacy
 
-- The recent-apps screen no longer shows your balances or transactions. Android 13 and later skip Thaili's preview; older versions show a blank one.
+- The recent-apps screen no longer shows your balances or transactions. On Android 13 and later Thaili's preview is skipped; on older versions it shows blank.
+
+### Backups
+
+- Before saving a backup, Thaili checks that the file can be restored, so it never saves one it couldn't read back.
+- Restoring rejects files that are too large or have out-of-range amounts, with a clear message for each problem. Files saved by an editor that adds a byte-order mark still restore.
 
 ## [1.7.2] - 2026-12-10
 
