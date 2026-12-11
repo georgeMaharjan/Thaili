@@ -4,6 +4,11 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+### Fixes
+
+- Your monthly expense goal is kept when Thaili is reopened or restored from a backup. Before, it was lost on restart.
+- Category creation dates survive a backup and restore.
+
 ## [1.7.2] - 2026-12-10
 
 ### New
