@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { decodeLedgerRecord, decodePreferences } from "./hydration.ts";
 import { LocalLedger, emptyPouch } from "../lib/local-ledger.ts";
 import { accountBalances } from "../lib/finance.ts";
+import { PREF_KEYS } from "../lib/pouch.ts";
+import type { Preferences } from "../domain/models.ts";
 const legacy = {
   ...emptyPouch(), sources: [{ key: "cash", name: "Cash", opening: 1000 }],
   tx: [{ id: "expense", m: "Shop", src: "cash", amt: 100, dir: "debit", ch: "Manual", at: "2026-10-11T12:00:00Z" }],
@@ -23,3 +25,14 @@ const failed = new LocalLedger({ async read() { return decodeLedgerRecord({ ...r
 await assert.rejects(failed.load(), /Unsupported/); await assert.rejects(failed.initialize(emptyPouch()), /Unsupported/);
 assert.equal(writes, 0); // A rejected read must never replace the existing record.
 console.log("hydration: legacy defaults, balances, replay metadata and rejected-read protection pass");
+
+// Every preference the app persists must survive a reopen: a key missing from decodePreferences is silently
+// dropped from the saved ledger on the next launch (the monthly expense goal was lost this way).
+const sample: Required<Preferences> = {
+  smsBanks: ["nabil"], smsSenders: { nabil: ["NABIL"] }, picked: ["food"], customCats: [{ key: "c", label: "C", createdAt: "2026-10-01T00:00:00.000Z" }],
+  ess: { food: true }, saveTarget: 1, savingsGoal: 2, expenseGoalMode: "percent", expenseGoalValue: 40, expenseGoalSet: true, theme: "dark", lang: "NP",
+  splitMode: "Share", syncCell: true, syncRaw: true, syncAlert: true, appLock: true, notifMode: "Off", smsSince: 3, notificationSince: 4,
+  hideBal: true, setupComplete: true, captureStartAt: 5,
+};
+assert.deepEqual([...PREF_KEYS].sort(), Object.keys(sample).sort(), "add new preference keys to this sample");
+assert.deepEqual(decodePreferences(sample), sample);
