@@ -159,7 +159,9 @@ export function settingsViewModel(app: Pick<AppController, "patch" | "go" | "aut
       {
         group: "app",
         icon: IC.importI, label: np ? "एप अपडेट" : "App update",
-        meta: s.updateBusy
+        meta: s.store === "play"
+          ? (np ? "अपडेट Google Play बाट आउँछ — खोल्न थिच्नुहोस्" : "Updates come from Google Play — tap to open")
+          : s.updateBusy
           ? (np ? "अपडेट डाउनलोड हुँदैछ…" : "Downloading update…")
           : s.update ? (np ? "संस्करण " + s.update.version + " आयो — डाउनलोड र इन्स्टल गर्न थिच्नुहोस्" : "Version " + s.update.version + " is ready — tap to download and install")
           : (np ? "नयाँ संस्करण जाँच्न थिच्नुहोस्" : "Tap to check for a new version"),

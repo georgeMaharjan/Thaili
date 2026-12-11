@@ -1,4 +1,5 @@
 import type { AppUpdate } from "../lib/update";
+import type { Distribution } from "../lib/device";
 import type { Screen } from "./routes";
 import type { Account, Category, DatedTransaction, Profile } from "../domain/models";
 import type { Density } from "../lib/format";
@@ -27,7 +28,7 @@ export type AppState = {
   addKind: AddKind; addParty: string; addDebtId: string | null; addTransferId: string | null;
   addNote: string; addError: string; discardAdd: boolean;
   srcKey: string | null; toast: string | null; undoState: Partial<AppState> | null;
-  appVersion: string; update: AppUpdate | null; whatsNew: { version: string; notes: string } | null; updateBusy: boolean; homeAccountsOpen: boolean;
+  appVersion: string; store: Distribution; update: AppUpdate | null; whatsNew: { version: string; notes: string } | null; updateBusy: boolean; homeAccountsOpen: boolean;
   perms: boolean[]; appLock: boolean; locked: boolean; unlockBusy: boolean; unlockError: string | null;
   notifMode: "On" | "Off"; detTails: Record<string, string>; scanTx: DatedTransaction[];
   scanResult: ReturnType<typeof importTransactions> | null; scanOrphans: number;
@@ -67,7 +68,7 @@ export function initialState(): AppState {
     saveTarget: 0, ess: {}, stackIdx: 0, detailId: null, from: "txns", srcFrom: "insights",
     rawOpen: false, editing: false, deleting: false,
     range: "Monthly", insCatsAll: false, insTrend: "spend", insBreak: "category", ruleEdit: null, addEntry: "", addCat: "", addSrc: "", addDir: "debit", addKind: "Expense", addParty: "", addDebtId: null, addTransferId: null, addNote: "", addError: "", discardAdd: false,
-    srcKey: null, toast: null, undoState: null, appVersion: "", update: null, whatsNew: null, updateBusy: false, homeAccountsOpen: true, perms: [false, false], // real device state; see refreshPerms()
+    srcKey: null, toast: null, undoState: null, appVersion: "", store: "github", update: null, whatsNew: null, updateBusy: false, homeAccountsOpen: true, perms: [false, false], // real device state; see refreshPerms()
     appLock: false, locked: false, unlockBusy: false, unlockError: null, notifMode: "On",
     detTails: {}, scanTx: [], scanResult: null, scanOrphans: 0, smsSince: null, notificationSince: null, captureStartAt: null,
     theme: "light", lang: "EN",
