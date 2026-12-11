@@ -7,7 +7,7 @@ import { TransactionCommands } from "../features/transactions/commands";
 import { createAppViewModel } from "../features/view-model";
 import { AuthenticationSession, authenticationMessage } from "../lib/authentication";
 import { authenticate, distribution, installedApps, openStore, installUpdate as installUpdateApk, isDevice, permStatus, readNotifications, readSms, readSmsSenders, requestSms, openAppSettings, resetDeviceData, saveFile, setCapture } from "../lib/device";
-import { BackupError, backupName, decodeBackup, encodeBackup } from "../lib/backup";
+import { BackupError, backupName, decodeBackup, exportBackup, MAX_BACKUP_BYTES } from "../lib/backup";
 import { bsOf, daysInBsMonth, npDigits } from "../lib/bs";
 import { accountBalances, monthlyBudget, spendLimit } from "../lib/finance";
 import { planAlerts } from "../lib/money-alerts";
@@ -184,8 +184,16 @@ export class AppController extends React.Component<Record<string, never>, AppSta
   exportData = async () => {
     const np = this.state.lang === "NP";
     if (!isDevice) { this.flash(np ? "निर्यात Android एपमा मात्र हुन्छ" : "Export works in the Android app"); return; }
+    let text: string;
+    try { text = await exportBackup(snapshot(this.state)); }
+    catch (e) {
+      // The file would not restore: never hand the user a backup that can't be read back.
+      console.error("[thaili] export failed its restore check", e);
+      this.flash(np ? "ब्याकअप जाँचमा असफल भयो, त्यसैले फाइल बनाइएन। कृपया समस्या रिपोर्ट गर्नुहोस्।" : "The backup failed its restore check, so no file was saved. Please report this problem.");
+      return;
+    }
     try {
-      if (await saveFile(backupName(), await encodeBackup(snapshot(this.state))))
+      if (await saveFile(backupName(), text))
         this.flash(np ? "सबै डेटा फाइलमा सुरक्षित भयो" : "All data saved to the backup file");
     } catch (e) {
       console.error("[thaili] export failed", e);
@@ -216,13 +224,19 @@ export class AppController extends React.Component<Record<string, never>, AppSta
       appVersion: current.appVersion, update: current.update, moneyApps: current.moneyApps,
       resetDataOpen: false, toast: current.lang === "NP" ? "सबै डेटा मेटाइयो" : "All Thaili data was reset" });
   };
+  private importing = false;
   /** Restores a backup into a fresh install only; it never replaces data already on this phone. */
   importData = async (file: Blob | undefined) => {
     const s = this.state, np = s.lang === "NP";
-    if (!file) return;
+    if (!file || this.importing) return;
+    if (!s.loaded) return; // the saved ledger hasn't been read yet; restoring now could race it
     if (s.setupComplete) { this.flash(np ? "यो फोनमा पहिले नै डेटा छ" : "This phone already has Thaili data, so nothing was restored"); return; }
+    this.importing = true;
     try {
+      if (file.size > MAX_BACKUP_BYTES) throw new BackupError("tooLarge");
       const pouch = await decodeBackup(await file.text());
+      // The state may have moved on while the file was read (setup finished, data reset or loaded).
+      if (this.state.setupComplete) { this.flash(np ? "यो फोनमा पहिले नै डेटा छ" : "This phone already has Thaili data, so nothing was restored"); return; }
       this.stack = [];
       this.applySavedPouch(hydrated(pouch), true, () => {
         this.flash(np ? npDigits(pouch.tx.length) + " कारोबार र " + npDigits(pouch.sources.length) + " खाता फिर्ता आए" : "Restored " + pouch.tx.length + " transactions and " + pouch.sources.length + " accounts");
@@ -237,7 +251,10 @@ export class AppController extends React.Component<Record<string, never>, AppSta
         damaged: np ? "ब्याकअप फाइल बिग्रिएको वा बदलिएको छ" : "The backup file is damaged or was changed",
         invalid: np ? "ब्याकअपको डेटा मिलेन" : "The backup's data doesn't check out",
         empty: np ? "ब्याकअपमा कुनै खाता छैन" : "The backup has no accounts in it",
+        tooLarge: np ? "यो फाइल थैली ब्याकअपको लागि धेरै ठूलो छ" : "That file is too large to be a Thaili backup",
       }[problem]);
+    } finally {
+      this.importing = false;
     }
   };
   requestSmsPermission = async () => {

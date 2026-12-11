@@ -4,6 +4,16 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+### Fixes
+
+- Your monthly expense goal is kept when Thaili is reopened or restored from a backup. Before, it was lost on restart.
+- Category creation dates survive a backup and restore.
+
+### Backups
+
+- Thaili checks every backup can be restored before it saves the file, so a backup it couldn't read back is never written.
+- Restoring refuses oversized files and out-of-range amounts, and ignores unknown fields, with a clear message for each problem. Files edited by a text editor that adds a byte-order mark still restore.
+
 ### Google Play
 
 - A Google Play build (`bundleRelease -PplayStore`) that gets its updates from Play instead of GitHub. See docs/PLAY-STORE.md.
