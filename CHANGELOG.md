@@ -4,6 +4,10 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+### Google Play
+
+- A Google Play build (`bundleRelease -PplayStore`) that gets its updates from Play instead of GitHub. See docs/PLAY-STORE.md.
+
 ## [1.7.3] - 2026-12-11
 
 ### Fixes
@@ -19,10 +23,6 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 - Before saving a backup, Thaili checks that the file can be restored, so it never saves one it couldn't read back.
 - Restoring rejects files that are too large or have out-of-range amounts, with a clear message for each problem. Files saved by an editor that adds a byte-order mark still restore.
-
-### Google Play
-
-- A Google Play build (`bundleRelease -PplayStore`) that gets its updates from Play instead of GitHub. See docs/PLAY-STORE.md.
 
 ## [1.7.2] - 2026-12-10
 
