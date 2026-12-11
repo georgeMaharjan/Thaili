@@ -4,6 +4,13 @@ apply plugin: 'com.android.application'
 def syntheticDeviceApp = project.hasProperty("syntheticDeviceApp")
 if (syntheticDeviceApp) layout.buildDirectory.set(file("build/synthetic-device"))
 
+// Google Play build: `./gradlew bundleRelease -PplayStore`. Play forbids apps that update themselves outside
+// Play, so this build drops REQUEST_INSTALL_PACKAGES and the GitHub APK installer (BuildConfig.PLAY_STORE).
+// Same package and signing key as the GitHub APK; outputs go to their own folder so the two never mix.
+def playStore = project.hasProperty("playStore")
+if (playStore && syntheticDeviceApp) throw new GradleException("-PplayStore and -PsyntheticDeviceApp can't be combined")
+if (playStore) layout.buildDirectory.set(file("build/play-store"))
+
 android {
     namespace = "com.george.thaili"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -14,13 +21,19 @@ android {
         versionCode 19
         versionName "1.7.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "boolean", "PLAY_STORE", playStore ? "true" : "false"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    buildFeatures { buildConfig = true }
     if (syntheticDeviceApp) sourceSets.release.manifest.srcFile("src/syntheticDevice/AndroidManifest.xml")
+    if (playStore) {
+        sourceSets.debug.manifest.srcFile("src/playStore/AndroidManifest.xml")
+        sourceSets.release.manifest.srcFile("src/playStore/AndroidManifest.xml")
+    }
 
     // Opt in when testing an installed, signed release without replacing it with a debug build.
     testBuildType = project.findProperty("deviceTestBuildType") ?: "debug"

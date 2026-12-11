@@ -108,9 +108,39 @@ public class ThailiPlugin extends Plugin {
         startActivityForResult(call, intent, "saveFileResult");
     }
 
+    /** "play" for the Google Play build (updates come from Play), "github" for the sideloaded APK. */
+    @PluginMethod
+    public void distribution(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("store", BuildConfig.PLAY_STORE ? "play" : "github");
+        call.resolve(r);
+    }
+
+    /** Opens Thaili's Google Play listing (the Play app when present, otherwise the browser). */
+    @PluginMethod
+    public void openStore(PluginCall call) {
+        String id = getContext().getPackageName();
+        Intent market = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + id));
+        market.setPackage("com.android.vending");
+        market.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getContext().startActivity(market);
+        } catch (android.content.ActivityNotFoundException noPlay) {
+            Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + id));
+            web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { getContext().startActivity(web); } catch (android.content.ActivityNotFoundException none) { call.reject("No app can open Google Play"); return; }
+        }
+        call.resolve();
+    }
+
     /** Download this app's signed GitHub release APK and hand it to Android's package installer. */
     @PluginMethod
     public void installUpdate(PluginCall call) {
+        if (BuildConfig.PLAY_STORE) {
+            // Play policy: an app from Google Play may only be updated by Google Play.
+            call.reject("Updates for this version come from Google Play");
+            return;
+        }
         String source = call.getString("url", "");
         if (!isReleaseApkUrl(source)) {
             call.reject("Update URL is not a Thaili release APK");
@@ -388,6 +418,10 @@ public class ThailiPlugin extends Plugin {
     @Override
     public void load() {
         active = new WeakReference<>(this);
+        // A backup parked for "Save as" is normally deleted when the picker returns. If the app was killed
+        // with the picker open and never resumed, don't keep a plain copy of the ledger in cache for long.
+        java.io.File pending = pendingBackup();
+        if (pending.exists() && System.currentTimeMillis() - pending.lastModified() > 60L * 60L * 1000L) pending.delete();
         if (getActivity() != null) openFrom(getActivity().getIntent());
     }
 
