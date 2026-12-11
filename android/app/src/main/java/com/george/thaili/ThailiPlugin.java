@@ -388,6 +388,10 @@ public class ThailiPlugin extends Plugin {
     @Override
     public void load() {
         active = new WeakReference<>(this);
+        // A backup parked for "Save as" is normally deleted when the picker returns. If the app was killed
+        // with the picker open and never resumed, don't keep a plain copy of the ledger in cache for long.
+        java.io.File pending = pendingBackup();
+        if (pending.exists() && System.currentTimeMillis() - pending.lastModified() > 60L * 60L * 1000L) pending.delete();
         if (getActivity() != null) openFrom(getActivity().getIntent());
     }
 
