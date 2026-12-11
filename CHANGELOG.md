@@ -4,6 +4,10 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+### Google Play
+
+- A Google Play build (`bundleRelease -PplayStore`) that gets its updates from Play instead of GitHub. See docs/PLAY-STORE.md.
+
 ## [1.7.3] - 2026-12-11
 
 ### Fixes

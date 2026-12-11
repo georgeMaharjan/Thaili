@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged over src/main for `-PplayStore` builds. Play policy: updates come from Google Play only. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <!-- Play opens the listing for updates; it needs to be visible to resolve market:// links. -->
+    <queries>
+        <package android:name="com.android.vending" />
+    </queries>
+</manifest>

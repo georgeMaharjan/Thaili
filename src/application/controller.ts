@@ -6,7 +6,7 @@ import type { AppState, StatePatch } from "../application/state";
 import { TransactionCommands } from "../features/transactions/commands";
 import { createAppViewModel } from "../features/view-model";
 import { AuthenticationSession, authenticationMessage } from "../lib/authentication";
-import { authenticate, installedApps, installUpdate as installUpdateApk, isDevice, permStatus, readNotifications, readSms, readSmsSenders, requestSms, openAppSettings, resetDeviceData, saveFile, setCapture } from "../lib/device";
+import { authenticate, distribution, installedApps, openStore, installUpdate as installUpdateApk, isDevice, permStatus, readNotifications, readSms, readSmsSenders, requestSms, openAppSettings, resetDeviceData, saveFile, setCapture } from "../lib/device";
 import { BackupError, backupName, decodeBackup, exportBackup, MAX_BACKUP_BYTES } from "../lib/backup";
 import { bsOf, daysInBsMonth, npDigits } from "../lib/bs";
 import { accountBalances, monthlyBudget, spendLimit } from "../lib/finance";
@@ -126,11 +126,19 @@ export class AppController extends React.Component<Record<string, never>, AppSta
   paintBars = () => {
     if (isDevice) SystemBars.setStyle({ style: this.state.theme === "dark" ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
   };
-  /** Asks GitHub Releases for a newer APK. Quiet on launch; a manual check always answers. */
+  /** Asks GitHub Releases for a newer APK. Quiet on launch; a manual check always answers.
+   * The Google Play build never checks GitHub (Play policy): a manual check opens the Play listing instead. */
   checkUpdate = async (manual = false) => {
     const np = this.state.lang === "NP";
     if (!isDevice) { if (manual) this.flash(np ? "अपडेट Android एपमा मात्र जाँचिन्छ" : "Updates are checked in the Android app"); return; }
     try {
+      const store = await distribution();
+      if (store !== this.state.store) this.patch({ store });
+      if (store === "play") {
+        if (!this.state.appVersion) this.patch({ appVersion: (await CapApp.getInfo()).version });
+        if (manual) await openStore();
+        return;
+      }
       const version = this.state.appVersion || (await CapApp.getInfo()).version;
       const update = await checkForUpdate(version);
       this.patch({ appVersion: version, update });
@@ -158,6 +166,7 @@ export class AppController extends React.Component<Record<string, never>, AppSta
   installUpdate = async () => {
     const np = this.state.lang === "NP";
     const update = this.state.update;
+    if (this.state.store === "play") { void openStore().catch(console.warn); return; }
     if (!update || this.state.updateBusy) return;
     this.patch({ updateBusy: true });
     try {

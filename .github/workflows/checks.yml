@@ -31,3 +31,10 @@ jobs:
       - name: Android tests and debug APK
         working-directory: android
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
+      - name: Google Play build drops the self-update permission
+        working-directory: android
+        run: |
+          ./gradlew -PplayStore :app:bundleDebug --no-daemon
+          manifests=$(find app/build/play-store/intermediates -path '*merged_manifest*' -name AndroidManifest.xml)
+          test -n "$manifests"
+          if grep -l REQUEST_INSTALL_PACKAGES $manifests; then echo "Play build still requests REQUEST_INSTALL_PACKAGES"; exit 1; fi
