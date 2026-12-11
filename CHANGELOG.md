@@ -14,6 +14,10 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 - Thaili checks every backup can be restored before it saves the file, so a backup it couldn't read back is never written.
 - Restoring refuses oversized files and out-of-range amounts, and ignores unknown fields, with a clear message for each problem. Files edited by a text editor that adds a byte-order mark still restore.
 
+### Privacy
+
+- The recent-apps screen no longer shows your balances or transactions. Android 13 and later skip Thaili's preview; older versions show a blank one.
+
 ## [1.7.2] - 2026-12-10
 
 ### New

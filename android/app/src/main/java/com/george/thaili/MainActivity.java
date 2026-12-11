@@ -2,11 +2,13 @@ package com.george.thaili;
 
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import com.getcapacitor.BridgeActivity;
@@ -18,10 +20,16 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ThailiPlugin.class); // local plugin: must be registered before super.onCreate
         super.onCreate(savedInstanceState);
+        // Recents must never show balances. The cover below is drawn in onPause, but the system often takes the
+        // recents snapshot before that frame lands, so the real screen leaked. Android 13+ can skip the snapshot.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false);
     }
 
     @Override
     public void onPause() {
+        // Before Android 13 the only reliable way to keep a snapshot blank is a secure window while backgrounded.
+        // It's cleared on resume so screenshots inside the app still work.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         showPrivacyCover();
         super.onPause();
     }
@@ -29,6 +37,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         clearPrivacyCoverWhenVisible();
     }
 
