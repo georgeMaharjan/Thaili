@@ -24,6 +24,7 @@ function categories(value: unknown): Category[] {
       ...(c.limit === undefined ? {} : { limit: number(c.limit, "category limit") }),
       ...(c.color === undefined ? {} : { color: string(c.color, "category color") }),
       ...(c.icon === undefined ? {} : { icon: string(c.icon, "category icon") }),
+      ...(c.createdAt === undefined ? {} : { createdAt: timestamp(c.createdAt, "category date") }),
       ...(c.in === true ? { in: true } : {}), ...(c.gone === true ? { gone: true } : {})
     };
   });
@@ -31,10 +32,10 @@ function categories(value: unknown): Category[] {
 /** Whitelist preferences so view drafts or unknown cloud fields never override application state. */
 export function decodePreferences(value: unknown): Preferences {
   const input = object(value ?? {}, "preferences"), out: Preferences = {};
-  for (const key of ["syncCell", "syncRaw", "syncAlert", "appLock", "hideBal", "setupComplete"] as const) {
+  for (const key of ["syncCell", "syncRaw", "syncAlert", "appLock", "hideBal", "setupComplete", "expenseGoalSet"] as const) {
     if (input[key] !== undefined) out[key] = typeof input[key] === "boolean" ? input[key] : fail(key);
   }
-  for (const key of ["saveTarget", "savingsGoal"] as const) if (input[key] !== undefined) out[key] = number(input[key], key);
+  for (const key of ["saveTarget", "savingsGoal", "expenseGoalValue"] as const) if (input[key] !== undefined) out[key] = number(input[key], key);
   for (const key of ["smsSince", "notificationSince", "captureStartAt"] as const) if (input[key] !== undefined) out[key] = input[key] === null ? null : number(input[key], key);
   if (input.smsBanks !== undefined) out.smsBanks = [...new Set(strings(input.smsBanks, "SMS banks"))];
   if (input.smsSenders !== undefined) out.smsSenders = Object.fromEntries(Object.entries(object(input.smsSenders, "SMS senders"))
@@ -48,6 +49,7 @@ export function decodePreferences(value: unknown): Preferences {
   if (input.theme !== undefined) out.theme = input.theme === "light" || input.theme === "dark" ? input.theme : fail("theme");
   if (input.lang !== undefined) out.lang = input.lang === "EN" || input.lang === "NP" ? input.lang : fail("language");
   if (input.splitMode !== undefined) out.splitMode = input.splitMode === "Queue" || input.splitMode === "Share" ? input.splitMode : fail("goal strategy");
+  if (input.expenseGoalMode !== undefined) out.expenseGoalMode = input.expenseGoalMode === "amount" || input.expenseGoalMode === "percent" ? input.expenseGoalMode : fail("expense goal mode");
   if (input.notifMode !== undefined) out.notifMode = input.notifMode === "On" || input.notifMode === "Off" ? input.notifMode : fail("notifications");
   return out;
 }
