@@ -4,6 +4,10 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+### Privacy
+
+- The recent-apps screen no longer shows your balances or transactions. Android 13 and later skip Thaili's preview; older versions show a blank one.
+
 ## [1.7.2] - 2026-12-10
 
 ### New
