@@ -1,5 +1,5 @@
 import type { AppController } from "../../application/controller";
-import { rs } from "../../lib/format";
+import { rs, whole } from "../../lib/format";
 import { primaryOf } from "../../domain/models";
 import type { ViewContext } from "../context";
 
@@ -38,8 +38,8 @@ export function budgetViewModel(app: Pick<AppController, "back" | "go">, context
   return {
     budgetBack: app.back,
     budgetMonth: (s.lang === "NP" ? MONTH_NP : MONTH_EN) + " " + TODAY_BS.y,
-    budgetSpent: rs(spent),
-    budgetAvailable: rs(Math.max(0, remaining)),
+    budgetSpent: whole(spent),
+    budgetAvailable: whole(Math.max(0, remaining)),
     budgetOver: overspent > 0,
     budgetOverspent: rs(overspent),
     budgetWidth: Math.min(100, targetPctNum) + "%",
