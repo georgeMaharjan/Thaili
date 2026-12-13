@@ -183,7 +183,7 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
         paceSentence: !budget ? (np ? "यो गतिमा महिनाभरि " + rs(pace.projected) + " खर्च हुन्छ।" : "At this pace you'll spend " + rs(pace.projected) + " this month.")
           : np ? "यो गतिमा महिनाको अन्त्यसम्म " + rs(pace.projected) + " खर्च हुन्छ, बजेटभन्दा " + rs(Math.abs(budget - pace.projected)) + (over ? " बढी।" : " कम।")
             : "At this pace you'll spend " + rs(pace.projected) + " by month end, " + rs(Math.abs(budget - pace.projected)) + (over ? " over" : " under") + " budget.",
-        paceLegend: [{ label: np ? "खर्च" : "Spent", color: "var(--action)" }, { label: np ? "समान गति" : "Even pace", color: "var(--barDim)" }],
+        paceLegend: [{ label: np ? "खर्च" : "Spent", color: "var(--navy)" }, { label: np ? "समान गति" : "Even pace", color: "var(--barDim)" }],
         paceSummary: "Spent " + rs(pace.total) + " of " + rs(budget) + " by day " + DAY_OF_MONTH + "; projected " + rs(pace.projected),
       };
     })(),

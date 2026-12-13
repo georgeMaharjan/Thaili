@@ -58,10 +58,10 @@ const PaceCard = ({ v }: { v: V }) => (
         <span className="absolute inset-x-0 bottom-0 border-t border-bar-dim" />
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
           {v.paceIdeal && <polyline points={v.paceIdeal} fill="none" stroke="var(--barDim)" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
-          <polyline points={v.paceProjection} fill="none" stroke="var(--action)" strokeOpacity=".45" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-          <polyline points={v.paceLine} fill="none" stroke="var(--action)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <polyline points={v.paceProjection} fill="none" stroke="var(--navy)" strokeOpacity=".45" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+          <polyline points={v.paceLine} fill="none" stroke="var(--navy)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span className="absolute size-[12px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-action" style={v.paceToday} />
+        <span className="absolute size-[12px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-navy" style={v.paceToday} />
       </div>
       <div className="flex justify-between text-[12px] text-ink-3"><span>{v.paceAxis[0]}</span><span>{v.paceAxis[1]}</span></div>
       <div className="flex gap-4">{v.paceLegend.map(l => <span key={l.label} className="flex items-center gap-1.5 text-[12px] text-ink-2"><span className="h-[3px] w-[12px] rounded-full" style={{ background: l.color }} />{l.label}</span>)}</div>
