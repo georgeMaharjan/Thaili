@@ -8,6 +8,17 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 - A Google Play build (`bundleRelease -PplayStore`) that gets its updates from Play instead of GitHub. See docs/PLAY-STORE.md.
 
+## [1.7.4] - 2026-12-13
+
+### Fixes
+
+- The Monthly budget screen no longer shows "Rs Rs" in front of the available and used amounts.
+- Screen readers now announce the keypad's delete key instead of an unlabelled button.
+
+### Look and feel
+
+- The budget pace chart on Insights draws your spending in navy, keeping red for actions.
+
 ## [1.7.3] - 2026-12-11
 
 ### Fixes
