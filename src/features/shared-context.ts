@@ -83,10 +83,10 @@ export function sharedContext(app: Pick<AppController, "state" | "go" | "patch" 
       const result = numericEntry(text, text.length, amount ? "amount" : "digits", max);
       if (!("error" in result)) app.patch({ [target]: result.value, toast: null });
     };
-    return ["1", "2", "3", "4", "5", "6", "7", "8", "9"].map<{ label: string; fg: string; tap: () => void; isBack?: boolean }>(d => ({ label: d, fg: "var(--ink)", tap: () => put(d) })).concat([
+    return ["1", "2", "3", "4", "5", "6", "7", "8", "9"].map<{ label: string; fg: string; tap: () => void; isBack?: boolean; ariaLabel?: string }>(d => ({ label: d, fg: "var(--ink)", tap: () => put(d) })).concat([
       amount ? { label: ".", fg: "var(--ink3)", tap: () => put(".") } : { label: "", fg: "var(--ink3)", tap: () => { } },
       { label: "0", fg: "var(--ink)", tap: () => put("0") },
-      { label: "", isBack: true, fg: "var(--ink3)", tap: () => app.patch({ [target]: cur.slice(0, -1), toast: null }) }
+      { label: "", isBack: true, ariaLabel: np ? "अन्तिम अङ्क मेटाउनुहोस्" : "Delete last digit", fg: "var(--ink3)", tap: () => app.patch({ [target]: cur.slice(0, -1), toast: null }) }
     ]);
   };
   const isEss = (k: string) => s.ess[k] !== undefined ? s.ess[k] : ESS_DEFAULT[k] !== false;
