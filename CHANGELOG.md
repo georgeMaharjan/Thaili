@@ -4,6 +4,24 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+## [1.7.5] - 2026-12-16
+
+### Fixes
+
+- During setup, a bank that still needs its last four digits now has a field to type them in. Before, the account form asked for the digits but didn't show the field, so setup couldn't continue.
+- With a large font size, the setup screens now scroll and keep their buttons at the bottom of the screen, so nothing is cut off. A scrollbar shows when there is more to see.
+
+## [1.7.4] - 2026-12-13
+
+### Fixes
+
+- The Monthly budget screen no longer shows "Rs Rs" in front of the available and used amounts.
+- Screen readers now announce the keypad's delete key instead of an unlabelled button.
+
+### Look and feel
+
+- The budget pace chart on Insights draws your spending in navy, keeping red for actions.
+
 ## [1.7.3] - 2026-12-11
 
 ### Fixes

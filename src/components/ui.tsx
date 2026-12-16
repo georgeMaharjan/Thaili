@@ -10,7 +10,7 @@ export type V = import("../features/view-model").AppViewModel;
 export type ToggleModel = { justify: string; track: string };
 export type ChipModel = { label: string; tap: () => void; bg: string; fg: string; border: string; weight?: CSSProperties["fontWeight"]; check?: string; dot?: string; icon?: string; iconFg?: string; disabled?: boolean };
 export type SegmentModel = { label: string; tap: () => void; bg: string; fg: string; shadow?: string; disabled?: boolean };
-export type KeyModel = { label: string; tap: () => void; fg: string; isBack?: boolean };
+export type KeyModel = { label: string; tap: () => void; fg: string; isBack?: boolean; ariaLabel?: string };
 export type TransactionCardModel = { title: string; tap: () => void; icon: string; amount: string; fg: string; isUncat: boolean; chip: string; meta?: string; accent?: string; iconBg?: string; iconFg?: string };
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -175,7 +175,7 @@ export function Keypad({ keys, tall }: { keys: KeyModel[]; tall?: boolean }) {
   return (
     <div className="grid flex-none grid-cols-3 gap-px border-t border-line bg-line">
       {keys.map((k, i: number) => (
-        <button type="button" key={i} onClick={k.tap} style={{ color: k.fg }}
+        <button type="button" key={i} onClick={k.tap} aria-label={k.ariaLabel} style={{ color: k.fg }}
           className={cx("press-bg flex items-center justify-center bg-canvas font-display font-semibold", tall ? "h-[58px] text-[24px]" : "h-[54px] text-[24px]")}>
           {k.isBack && <Icon d={P.backspace} size={24} sw={1.9} />}{k.label}
         </button>
