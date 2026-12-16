@@ -4,6 +4,13 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+## [1.7.5] - 2026-12-16
+
+### Fixes
+
+- During setup, a bank that still needs its last four digits now has a field to type them in. Before, the account form asked for the digits but didn't show the field, so setup couldn't continue.
+- With a large font size, the setup screens now scroll and keep their buttons at the bottom of the screen, so nothing is cut off. A scrollbar shows when there is more to see.
+
 ## [1.7.4] - 2026-12-13
 
 ### Fixes
