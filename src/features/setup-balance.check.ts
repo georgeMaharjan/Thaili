@@ -7,6 +7,9 @@ import { importTransactions } from "../lib/import-transactions.ts";
 import { hydrated, snapshot } from "../lib/pouch.ts";
 import { decodePouch } from "../infrastructure/hydration.ts";
 import type { MoneyNotification, Sms } from "../lib/device.ts";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import Screens from "../screens/index.tsx";
 
 const at = Date.now();
 const oldSms: Sms = { id: "old-sms", sender: "NABIL", at: at - 20000, body: "NPR 100 has been debited from A/C XXXX4821. Ref: BEFORE-SKIP" };
@@ -100,6 +103,21 @@ const finish = (app: AppController) => { app.patch({ picked: ["food", "transport
     app.editSource("nabil"); assert.equal(app.state.newSrcAmt, "0");
     const savedAt = app.state.sources[0].openedAt; app.renderVals().newSrcCreate();
     assert.equal(app.state.sources[0].openedAt, savedAt, "unchanged confirmed balances keep their cutoff");
+  } finally { app.componentWillUnmount(); }
+}
+// A detected bank with no account number shows the last-4-digits field in setup, so the step can be completed.
+{
+  const app = fixture();
+  try {
+    app.patch({ sources: app.state.sources.map(source => ({ ...source, acct: null, openedAt: null })), screen: "source" });
+    assert.equal(app.renderVals().setupSources[0].acct, "Last 4 digits needed");
+    app.editSource("nabil"); assert.equal(app.renderVals().simplifiedBalanceEdit, true);
+    const form = renderToStaticMarkup(createElement(Screens, { v: app.renderVals() }));
+    assert.ok(form.includes("Account number · last 4 digits"), "the account field is shown");
+    assert.ok(!form.includes("What kind"), "the kind and name pickers stay hidden");
+    app.renderVals().changeSourceAccount("4821"); app.renderVals().newSrcCreate();
+    assert.equal(app.state.screen, "source"); assert.equal(app.state.sources[0].acct, "4821");
+    assert.equal(app.renderVals().setupContinue, "Continue with 1 account");
   } finally { app.componentWillUnmount(); }
 }
 // Saving a legacy/unconfirmed balance must establish a cutoff even if the amount is unchanged.
