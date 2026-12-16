@@ -134,11 +134,11 @@ export function SrcNew({ v }: { v: V }) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden pt-2 pb-6">
       <TopBar onBack={v.srcNewCancel} icon={P.close} label="Cancel" title={v.srcNewTitle} />
-      <div className="flex flex-1 flex-col overflow-auto">
+      <div className="scroll-visible flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="flex flex-col gap-3 px-5 pt-3">
           <p className="font-display text-[20px] font-bold leading-[1.3]">{v.newSrcName}</p>
           <p className="text-[13px] leading-[1.5] text-ink-2">{v.numericEditHint}</p>
-          {!v.simplifiedBalanceEdit && v.srcNeedsAcct && <NumericField value={v.newSrcAccountInput} onChange={v.changeSourceAccount}
+          {v.srcNeedsAcct && <NumericField value={v.newSrcAccountInput} onChange={v.changeSourceAccount}
             label={v.acctFieldLabel} hint={v.accountInputHint} kind="digits" maxDigits={4} prefix="••"
             autoFocus={v.newSrcInitialField === "acct"} onFocus={v.pickAcctField} onNext={focusAmount} nextLabel={v.accountNextLabel}
             editingLabel={v.numericEditingLabel} clearLabel={v.clearAccountLabel} errors={v.accountInputErrors} />}
