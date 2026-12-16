@@ -58,6 +58,10 @@ export type HomeScreenModel = Pick<AppViewModel,
   "homeAccountsGroups" |
   "manageHomeAccounts" |
   "toggleHomeAccounts" |
+  "showPermsCard" |
+  "permsCardTitle" |
+  "permsCardSub" |
+  "toPermissions" |
   "homeGoals" |
   "homeDebts" |
   "noGoals" |

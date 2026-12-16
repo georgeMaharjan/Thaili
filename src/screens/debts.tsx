@@ -23,7 +23,7 @@ export function Debts({ v }: { v: V }) {
             </div>
             <div className="mt-3 flex items-baseline justify-between gap-3"><span className="font-display text-[18px] font-bold tabular-nums">{record.remaining} <span className="text-[12px] font-medium text-ink-3">{record.leftLabel}</span></span><span className="text-[12px] text-ink-3">{record.repaidLine}</span></div>
             <Bar width={record.progress} color="var(--pos)" className="mt-2 h-[6px] w-full rounded-full" />
-            <button type="button" onClick={record.toggle} aria-expanded={record.expanded} className="press mt-2 flex min-h-[40px] w-full items-center justify-between text-left text-[12px] font-semibold text-action">
+            <button type="button" onClick={record.toggle} aria-expanded={record.expanded} className="press mt-2 flex min-h-[48px] w-full items-center justify-between text-left text-[12px] font-semibold text-action">
               <span>{record.linkedLabel}</span><Chevron />
             </button>
             {record.expanded && <div className="mt-1 border-t border-line">
