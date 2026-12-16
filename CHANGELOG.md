@@ -10,6 +10,17 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [1.7.5] - 2026-12-16
 
+### New
+
+- If SMS or notification access is off, Home shows a card that opens a short list of only the permissions still missing.
+- Home remembers whether you collapsed the accounts list, even after closing the app.
+
+### Look and feel
+
+- More of the app reads in Nepali when you choose नेपाली: buttons, labels, empty screens and the add-transaction form.
+- Easier to read: stronger borders on text fields, clearer chart bars, and slightly larger small Nepali text. Expense bars are striped, so they stand apart from income without relying on colour.
+- Dark mode uses a clearer green for income and softer grey for secondary text.
+
 ### Fixes
 
 - During setup, a bank that still needs its last four digits now has a field to type them in. Before, the account form asked for the digits but didn't show the field, so setup couldn't continue.

@@ -62,12 +62,10 @@ export function shellViewModel(app: Pick<AppController, "patch" | "go" | "flash"
 
     remarkKey: (e: import("react").KeyboardEvent<HTMLInputElement>) => { if (e.key === "Enter") app.transactions.saveRemark(detail.id); if (e.key === "Escape") app.patch({ remarkDraft: null }); },
     remarkClear: () => app.patch({ remarkDraft: "" }),
-    deleting: s.deleting,
-    cancelDelete: () => app.patch({ deleting: false }),
     confirmDelete: async () => {
       if (!(await app.auth("Delete transaction")).ok) return;
       const prev = app.state.tx;
-      app.patch({ deleting: false, screen: s.from || "txns", tx: detachLinks(prev, detail.id).filter(t => t.id !== detail.id) });
+      app.patch({ screen: s.from || "txns", tx: detachLinks(prev, detail.id).filter(t => t.id !== detail.id) });
       app.flash("Transaction deleted", { tx: prev });
     },
 

@@ -13,6 +13,12 @@ export function settingsViewModel(app: Pick<AppController, "patch" | "go" | "aut
   const { s, T, np, dark, surplus, freeToSpend, openBaseline, autoFiled, segBg, segFg, segSh } = context;
   const privacyTitle = np ? "गोपनीयता नीति" : "Privacy policy";
   const smsInstitutions = INSTITUTIONS.filter(bank => bank.sms && s.sources.some(account => institutionForAccount(account)?.key === bank.key));
+  const permissionRows = [
+    { key: "sms", icon: "M4 4h16v12H9l-5 4ZM8 8h8M8 12h5", label: np ? "बैंक SMS पहुँच" : "Bank SMS access", on: s.perms[0],
+      detail: np ? "बैंक र SMS प्रेषक छान्नुहोस्" : "Choose banks and exact SMS sender IDs", tap: () => app.go("bank-sms") },
+    { key: "notification", icon: IC.bell, label: np ? "बैंक र वालेटका सूचना पढ्ने" : "Read bank & wallet alerts", on: s.perms[1],
+      detail: np ? "अन्य बैंक र वालेट एपका सूचना पढेर कारोबार थप्छ" : "Reads other apps’ transaction notifications to add entries", tap: () => void openNotificationAccess() },
+  ];
   return {
     privacyTitle,
     privacySections: privacyPolicy(np),
@@ -21,15 +27,14 @@ export function settingsViewModel(app: Pick<AppController, "patch" | "go" | "aut
     permissionTitle: np ? "अनुमतिहरू" : "Permissions",
     permissionIntro: np ? "बैंक र वालेटबाट कारोबार पढ्ने अनुमति। दुवै ऐच्छिक हुन्।" : "Read incoming transactions from banks and wallets. Both permissions are optional.",
     permissionNote: np ? "ब्याकअप फिर्ता ल्याउँदा Android का अनुमति फिर्ता आउँदैनन्। बैंक SMS पहुँचमा अनुमति र बैंक छनोट जाँच्नुहोस्।" : "Restoring a backup does not restore Android permissions. Check permission and selected banks in Bank SMS access.",
-    permissionRows: [
-      { key: "sms", icon: "M4 4h16v12H9l-5 4ZM8 8h8M8 12h5", label: np ? "बैंक SMS पहुँच" : "Bank SMS access", on: s.perms[0],
-        detail: np ? "बैंक र SMS प्रेषक छान्नुहोस्" : "Choose banks and exact SMS sender IDs", tap: () => app.go("bank-sms") },
-      { key: "notification", icon: IC.bell, label: np ? "बैंक र वालेटका सूचना पढ्ने" : "Read bank & wallet alerts", on: s.perms[1],
-        detail: np ? "अन्य बैंक र वालेट एपका सूचना पढेर कारोबार थप्छ" : "Reads other apps’ transaction notifications to add entries", tap: () => void openNotificationAccess() },
-    ],
+    permissionRows,
+    missingPermissionRows: permissionRows.filter(row => !row.on),
+    captureSetupIntro: np ? "कारोबार आफैं दर्ता गर्न तलका अनुमति एक-एक गरी दिनुहोस्।" : "Turn these on one at a time so Thaili adds your transactions for you.",
+    captureSetupDone: np ? "सबै अनुमति दिइयो। कारोबार अब आफैं दर्ता हुन्छन्।" : "All set. Transactions will now be added for you.",
+    captureSetupBack: () => { if (!app.back()) app.go("home"); },
     androidPermissionsLabel: np ? "Android एपका अनुमति" : "Android app permissions",
     openAndroidPermissions: () => void openAppSettings(),
-    bankSmsBack: () => app.go("settings"),
+    bankSmsBack: () => { if (!app.back()) app.go("settings"); },
     smsPermissionTitle: np ? "SMS पढ्ने अनुमति" : "SMS permission",
     smsPermissionNote: np ? "Android ले पूरै इनबक्सको अनुमति दिन्छ। थैलीले छानेका प्रेषकका मात्र सन्देश पढ्छ।" : "Android grants inbox-wide access. Thaili reads message bodies only from sender IDs you select.",
     smsPermissionAction: s.perms[0] ? (np ? "SMS अनुमति व्यवस्थापन गर्नुहोस्" : "Manage SMS permission") : (np ? "SMS अनुमति दिनुहोस्" : "Allow SMS permission"),

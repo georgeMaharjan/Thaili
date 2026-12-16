@@ -19,6 +19,35 @@ function Pref({ d, label, meta, children }: { d: string; label: string; meta: st
   );
 }
 
+function PermissionRows({ rows }: { rows: V["permissionRows"] }) {
+  return <>{rows.map(permission => <button type="button" key={permission.key} onClick={permission.tap}
+              className="press flex min-h-[96px] w-full items-center gap-3 border-t border-line px-4 py-4 text-left first:border-t-0">
+              <span aria-hidden="true" className={cx("mt-0.5 flex size-[36px] flex-none items-center justify-center rounded-xl", permission.on ? "bg-tint-g text-pos" : "bg-surface-2 text-ink-2")}>
+                <Icon d={permission.icon} size={19} sw={1.8} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 flex-1 text-[15px] font-semibold leading-[1.35]">{permission.label}</span>
+                  <Icon d={P.next} size={16} sw={2.2} className="flex-none text-ink-3" />
+                </span>
+                <span className="text-[13px] leading-[1.45] text-ink-3">{permission.detail}</span>
+              </span>
+            </button>)}</>;
+}
+
+/** Home's "Auto-capture is off" card opens this: only the permissions still missing. */
+export function CaptureSetup({ v }: { v: V }) {
+  return <div className="flex flex-1 flex-col overflow-hidden">
+    <TopBar onBack={v.captureSetupBack} title={v.permissionTitle} />
+    <div className="flex flex-1 flex-col gap-4 overflow-auto px-5 pt-2 pb-8">
+      {v.missingPermissionRows.length ? <>
+        <p className="text-[13px] leading-[1.5] text-ink-3">{v.captureSetupIntro}</p>
+        <div className="overflow-hidden rounded-card border border-line bg-surface"><PermissionRows rows={v.missingPermissionRows} /></div>
+      </> : <p role="status" className="rounded-2xl bg-tint-g px-4 py-4 text-[14px] font-semibold text-pos">{v.captureSetupDone}</p>}
+    </div>
+  </div>;
+}
+
 export function Settings({ v }: { v: V }) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -68,19 +97,7 @@ export function Settings({ v }: { v: V }) {
         <Section title={v.permissionTitle}>
           <p className="mb-4 text-[13px] leading-[1.5] text-ink-3">{v.permissionIntro}</p>
           <div className="overflow-hidden rounded-card border border-line bg-surface">
-            {v.permissionRows.map(permission => <button type="button" key={permission.key} onClick={permission.tap}
-              className="press flex min-h-[96px] w-full items-center gap-3 border-t border-line px-4 py-4 text-left first:border-t-0">
-              <span aria-hidden="true" className={cx("mt-0.5 flex size-[36px] flex-none items-center justify-center rounded-xl", permission.on ? "bg-tint-g text-pos" : "bg-surface-2 text-ink-2")}>
-                <Icon d={permission.icon} size={19} sw={1.8} />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <span className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 flex-1 text-[15px] font-semibold leading-[1.35]">{permission.label}</span>
-                  <Icon d={P.next} size={16} sw={2.2} className="flex-none text-ink-3" />
-                </span>
-                <span className="text-[13px] leading-[1.45] text-ink-3">{permission.detail}</span>
-              </span>
-            </button>)}
+            <PermissionRows rows={v.permissionRows} />
             <button type="button" onClick={v.openAndroidPermissions} className="press flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-line bg-surface-2/50 px-4 py-3 text-[13px] font-semibold text-ink-2">
               <span>{v.androidPermissionsLabel}</span><Icon d="M14 4h6v6M20 4 10 14M10 5H5v14h14v-5" size={16} />
             </button>

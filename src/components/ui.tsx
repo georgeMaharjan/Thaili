@@ -21,6 +21,7 @@ export const P = {
   close: "M6 6l12 12M18 6 6 18",
   next: "M9 6l6 6-6 6",
   expand: "M6 9l6 6 6-6",
+  bell: "M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 20.5h4",
   check: "M4 12.5l5.2 5L20 6.5",
   plus: "M12 5v14M5 12h14",
   edit: "M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4",
@@ -245,7 +246,7 @@ export const Section = ({ title, action, className, children }: { title: ReactNo
 
 /** Small text link in a section heading ("See all", "Manage"). */
 export const HeadLink = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
-  <button type="button" onClick={onClick} className="-my-3 flex items-center gap-0.5 py-3 pl-3 text-[13px] font-semibold text-action">
+  <button type="button" onClick={onClick} className="-my-3 flex min-h-[48px] items-center gap-0.5 py-3 pl-3 text-[13px] font-semibold text-action">
     {children}<Icon d={P.next} size={14} sw={2.4} />
   </button>
 );

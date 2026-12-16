@@ -218,7 +218,6 @@ export function transactionsViewModel(app: Pick<AppController, "patch" | "back" 
     rawOpen: s.rawOpen,
     toggleRaw: () => app.patch({ rawOpen: !s.rawOpen }),
     detailRaw: detail.raw,
-    askDelete: () => app.patch({ deleting: true }),
     ...(() => {
       const e = s.ruleEdit, kw = e ? words(e.kw) : "", v = e ? checkRule(kw, e.id, s.rules, allCats) : { block: true, msg: "" };
       const hits = kw ? s.tx.filter(t => t.dir === "debit" && hay(t).indexOf(kw) > -1).length : 0;

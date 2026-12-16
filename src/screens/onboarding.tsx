@@ -135,14 +135,14 @@ export function Detect({ v }: { v: V }) {
       {v.detectDone && (
           <div className={FOOT}>
             {v.detectCanAdd && <Cta onClick={v.detectConfirm} bg={v.detectCtaBg} fg={v.detectCtaFg} className="p-4 text-[15px]">{v.detectCta}</Cta>}
-            <Btn kind="secondary" onClick={v.detectRetry}>Scan again</Btn>
+            <Btn kind="secondary" onClick={v.detectRetry}>{v.t.scanAgain}</Btn>
             <button onClick={v.detectSkip} className="p-1 text-center text-[13px] font-semibold text-ink-3">{v.detectSkipLabel}</button>
           </div>
       )}
       {(v.detectError || v.detectUnavailable) && (
         <div className={cx(FOOT, "gap-3")}>
-          {v.detectError && <Btn onClick={v.detectRetry}>Try scanning again</Btn>}
-          <Btn kind="secondary" onClick={v.detectManual}>Add accounts by hand</Btn>
+          {v.detectError && <Btn onClick={v.detectRetry}>{v.t.tryScanAgain}</Btn>}
+          <Btn kind="secondary" onClick={v.detectManual}>{v.t.addByHand}</Btn>
           {v.detectAccounts && <button onClick={v.detectSkip} className="p-1 text-center text-[13px] font-semibold text-ink-3">{v.detectSkipLabel}</button>}
         </div>
       )}
@@ -212,52 +212,52 @@ export function Cats({ v }: { v: V }) {
         ? <TopBar onBack={v.obBack} title={v.t.categories} />
         : <StepHead v={v} onBack={v.obBack} step={v.catsStepLabel} title={v.t.catsTitle} sub={v.t.catsSub} className="flex-none gap-2" />}
       {v.catsEdit && <Seg items={v.catDirs} itemClass="flex-1 rounded-lg px-3 py-2 text-[13px]" />}
-      {v.catsEdit && <div className="flex items-center gap-3"><input value={v.catsQuery} onChange={v.catsQueryType} aria-label="Search categories" placeholder="Search categories" className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 text-[14px] outline-none focus:border-action" /><button type="button" onClick={() => v.catsAddOpenSet(true)} className="min-h-[48px] flex-none rounded-xl bg-action px-4 text-[14px] font-semibold text-on-action">Add</button></div>}
+      {v.catsEdit && <div className="flex items-center gap-3"><input value={v.catsQuery} onChange={v.catsQueryType} aria-label={v.t.searchCats} placeholder={v.t.searchCats} className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 text-[14px] outline-none focus:border-action" /><button type="button" onClick={() => v.catsAddOpenSet(true)} className="min-h-[48px] flex-none rounded-xl bg-action px-4 text-[14px] font-semibold text-on-action">{v.t.xAdd}</button></div>}
       {!v.catsEdit && <div className={cx(CARD, "flex flex-col gap-3 p-4")}>
         <Seg items={v.catDirs} itemClass="flex-1 rounded-lg px-3 py-2 text-[13px]" />
         <div className="flex items-center gap-2">
-          <input value={v.newCatName} onChange={v.newCatType} aria-label="New category name"
+          <input value={v.newCatName} onChange={v.newCatType} aria-label={v.t.newCatName}
             className="min-w-0 flex-1 rounded-xl border border-line bg-surface-2 px-4 py-3 text-[14px] text-ink outline-none" />
-          <button onClick={v.addCustomCat} className="flex-none rounded-xl border border-line bg-surface-2 px-4 py-3 text-[13px] font-semibold" style={{ color: v.newCatFg }}>Add</button>
+          <button onClick={v.addCustomCat} className="flex-none rounded-xl border border-line bg-surface-2 px-4 py-3 text-[13px] font-semibold" style={{ color: v.newCatFg }}>{v.t.xAdd}</button>
         </div>
-        <span className="text-[12px] text-ink-3">Swipe an icon row to see more choices →</span>
+        <span className="text-[12px] text-ink-3">{v.t.swipeIcons}</span>
       </div>}
       <div className={cx(CARD, "flex flex-col p-4")}>
-        {v.catsEdit && <span className="mb-2 text-[12px] text-ink-3">Swipe an icon row to see more choices →</span>}
+        {v.catsEdit && <span className="mb-2 text-[12px] text-ink-3">{v.t.swipeIcons}</span>}
       <div className="flex flex-col">
           {v.catRows.map(r => (
             <div key={r.key} className="flex flex-col gap-1 border-b border-line py-2 last:border-b-0">
               <div className="flex min-h-[40px] items-center gap-2">
                 <span aria-hidden="true" className="size-[12px] flex-none rounded-full" style={{backgroundColor:r.color}} />
                 {r.on !== null && (
-                  <button type="button" onClick={r.toggle} aria-pressed={r.on} aria-label={(r.on ? "Stop using " : "Use ") + r.label}
+                  <button type="button" onClick={r.toggle} aria-pressed={r.on} aria-label={r.on ? v.t.stopUsing(r.label) : v.t.useCat(r.label)}
                     className={cx("press flex size-[24px] flex-none items-center justify-center rounded-full border-2", r.on ? "border-action bg-action text-on-action" : "border-bar-dim")}>
                     {r.on && <Icon d={P.check} size={14} sw={3} />}
                   </button>
                 )}
-                <input defaultValue={r.label} onBlur={r.rename} aria-label={"Rename " + r.label}
+                <input defaultValue={r.label} onBlur={r.rename} aria-label={v.t.renameCat(r.label)}
                   className={cx("min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-2 text-[14px] outline-none focus:border-line focus:bg-surface-2", r.on === false ? "text-ink-3" : "text-ink")} />
                 {v.catsEdit && r.on && (
-                  <button type="button" onClick={r.toggleEss} aria-label={r.label + ": " + (r.ess ? "essential" : "optional") + ", tap to switch"}
+                  <button type="button" onClick={r.toggleEss} aria-label={v.t.essSwitch(r.label, !!r.ess)}
                     className={cx("press flex-none rounded-full px-3 py-1 text-[12px] font-semibold", r.ess ? "bg-tint-n text-navy" : "bg-tint-w text-warn-ink")}>
-                    {r.ess ? "Essential" : "Optional"}
+                    {r.ess ? v.t.xEssential : v.t.xOptional}
                   </button>
                 )}
-                <IconBtn d={P.trash} label={"Delete " + r.label} onClick={r.remove} className="flex-none text-ink-3" size={18} />
+                <IconBtn d={P.trash} label={v.t.deleteNamed(r.label)} onClick={r.remove} className="flex-none text-ink-3" size={18} />
               </div>
               <div className="relative ml-5 min-w-0">
-                <div className="flex min-w-0 items-center gap-1 overflow-x-auto pr-6"><span className="mr-1 text-[12px] text-ink-3">Icon</span>{r.icons.map(icon => <button key={icon.key} ref={el => { if (el && icon.selected) el.scrollIntoView({ block: "nearest", inline: "center" }); }} type="button" aria-label={r.label + " icon " + icon.label} aria-pressed={icon.selected} onClick={icon.tap}
+                <div className="flex min-w-0 items-center gap-1 overflow-x-auto pr-6"><span className="mr-1 text-[12px] text-ink-3">{v.t.xIcon}</span>{r.icons.map(icon => <button key={icon.key} ref={el => { if (el && icon.selected) el.scrollIntoView({ block: "nearest", inline: "center" }); }} type="button" aria-label={v.t.catIcon(r.label, icon.label)} aria-pressed={icon.selected} onClick={icon.tap}
                   className="flex size-[32px] flex-none items-center justify-center rounded-lg" style={{ color: r.color, background: icon.selected ? r.color + "20" : "transparent", boxShadow: icon.selected ? "inset 0 0 0 1.5px " + r.color : "none" }}><Icon d={icon.d} size={17} /></button>)}</div>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-[32px] items-center justify-end bg-gradient-to-l from-surface via-surface/90 to-transparent pr-1 text-ink-3"><Icon d={P.next} size={15} /></span>
               </div>
-              <div className="ml-5 flex items-center gap-1"><span className="mr-1 text-[12px] text-ink-3">Color</span>{r.colors.map(c => <button key={c.color} type="button" aria-label={r.label + " color " + c.color} aria-pressed={c.selected} onClick={c.tap} className="flex size-[28px] items-center justify-center rounded-full"><span className="size-[15px] rounded-full" style={{backgroundColor:c.color,boxShadow:c.selected?"0 0 0 2px var(--canvas), 0 0 0 3px var(--ink)":"none"}} /></button>)}</div>
+              <div className="ml-5 flex items-center gap-1"><span className="mr-1 text-[12px] text-ink-3">{v.t.xColor}</span>{r.colors.map(c => <button key={c.color} type="button" aria-label={v.t.catColor(r.label, c.color)} aria-pressed={c.selected} onClick={c.tap} className="flex size-[28px] items-center justify-center rounded-full"><span className="size-[15px] rounded-full" style={{backgroundColor:c.color,boxShadow:c.selected?"0 0 0 2px var(--canvas), 0 0 0 3px var(--ink)":"none"}} /></button>)}</div>
             </div>
           ))}
         </div>
-        {!v.catsEdit && <button type="button" onClick={v.catsShowAllToggle} className="min-h-[44px] self-start text-[14px] font-semibold text-action">{v.catsShowAll ? "Show fewer" : "Show all categories"}</button>}
+        {!v.catsEdit && <button type="button" onClick={v.catsShowAllToggle} className="min-h-[44px] self-start text-[14px] font-semibold text-action">{v.catsShowAll ? v.t.showFewer : v.t.showAllCats}</button>}
       </div>
       <div className={cx(CARD, "flex flex-col gap-2 p-4")}>
-        <span className="text-[14px] font-semibold">Monthly savings target</span>
+        <span className="text-[14px] font-semibold">{v.t.monthlySavingsTarget}</span>
         <div className="flex items-center gap-2">
           <span className="font-display text-[16px] font-semibold text-ink-3">Rs</span>
           <span className="font-display text-[28px] font-bold tracking-[-0.02em]">{v.saveTargetLabel}</span>
@@ -272,16 +272,16 @@ export function Cats({ v }: { v: V }) {
       {v.catDeleteOpen && <Sheet title={v.catDeleteTitle} onClose={v.catDeleteCancel}>
         <p role="alert" className="text-pretty text-[14px] leading-[1.6] text-ink-2">{v.catDeleteLine}</p>
         <div className="flex gap-3 pt-1">
-          <button onClick={v.catDeleteCancel} className="flex-1 rounded-xl border border-line bg-surface-2 p-4 text-center text-[14px] font-semibold text-ink-2">Cancel</button>
-          <Btn onClick={v.catDeleteConfirm} className="flex-1">Delete category</Btn>
+          <button onClick={v.catDeleteCancel} className="flex-1 rounded-xl border border-line bg-surface-2 p-4 text-center text-[14px] font-semibold text-ink-2">{v.t.xCancel}</button>
+          <Btn onClick={v.catDeleteConfirm} className="flex-1">{v.t.deleteCat}</Btn>
         </div>
       </Sheet>}
-      {v.catsEdit && v.catsAddOpen && <Sheet title="Add a category" onClose={() => v.catsAddOpenSet(false)}>
+      {v.catsEdit && v.catsAddOpen && <Sheet title={v.t.addACat} onClose={() => v.catsAddOpenSet(false)}>
         <Seg items={v.catDirs} itemClass="flex-1 rounded-lg px-3 py-2 text-[13px]" />
-        <label className="field">Category name<input autoFocus value={v.newCatName} onChange={v.newCatType} maxLength={40} /></label>
-        <section className="flex flex-col gap-2"><h3 className="text-[14px] font-semibold">Icon</h3><div className="grid grid-cols-6 gap-2">{v.newCatIcons.map(icon => <button key={icon.key} type="button" aria-label={icon.label} aria-pressed={icon.selected} onClick={() => v.newCatIconSet(icon.key)} className="flex size-[44px] items-center justify-center rounded-xl" style={{color:v.newCatColor,background:icon.selected?v.newCatColor+"20":"var(--surface2)",boxShadow:icon.selected?`inset 0 0 0 1.5px ${v.newCatColor}`:"none"}}><Icon d={icon.d} size={20} /></button>)}</div></section>
-        <section className="flex flex-col gap-3"><h3 className="text-[14px] font-semibold">Color</h3>{v.newCatPalettes.map(palette => <div key={palette.name} className="flex items-center gap-2"><span className="w-[58px] text-[12px] text-ink-3">{palette.name}</span>{palette.colors.map(color => <button key={color} type="button" aria-label={`${palette.name} ${color}`} aria-pressed={v.newCatColor===color} onClick={() => v.newCatColorSet(color)} className="flex size-[34px] items-center justify-center rounded-full"><span className="size-[20px] rounded-full" style={{backgroundColor:color,boxShadow:v.newCatColor===color?"0 0 0 2px var(--canvas), 0 0 0 3px var(--ink)":"none"}} /></button>)}</div>)}</section>
-        <Btn onClick={v.addCustomCat}>Add category</Btn>
+        <label className="field">{v.t.catName}<input autoFocus value={v.newCatName} onChange={v.newCatType} maxLength={40} /></label>
+        <section className="flex flex-col gap-2"><h3 className="text-[14px] font-semibold">{v.t.xIcon}</h3><div className="grid grid-cols-6 gap-2">{v.newCatIcons.map(icon => <button key={icon.key} type="button" aria-label={icon.label} aria-pressed={icon.selected} onClick={() => v.newCatIconSet(icon.key)} className="flex size-[44px] items-center justify-center rounded-xl" style={{color:v.newCatColor,background:icon.selected?v.newCatColor+"20":"var(--surface2)",boxShadow:icon.selected?`inset 0 0 0 1.5px ${v.newCatColor}`:"none"}}><Icon d={icon.d} size={20} /></button>)}</div></section>
+        <section className="flex flex-col gap-3"><h3 className="text-[14px] font-semibold">{v.t.xColor}</h3>{v.newCatPalettes.map(palette => <div key={palette.name} className="flex items-center gap-2"><span className="w-[58px] text-[12px] text-ink-3">{palette.name}</span>{palette.colors.map(color => <button key={color} type="button" aria-label={`${palette.name} ${color}`} aria-pressed={v.newCatColor===color} onClick={() => v.newCatColorSet(color)} className="flex size-[34px] items-center justify-center rounded-full"><span className="size-[20px] rounded-full" style={{backgroundColor:color,boxShadow:v.newCatColor===color?"0 0 0 2px var(--canvas), 0 0 0 3px var(--ink)":"none"}} /></button>)}</div>)}</section>
+        <Btn onClick={v.addCustomCat}>{v.t.addCat}</Btn>
       </Sheet>}
     </div>
   );
@@ -293,7 +293,7 @@ export function Register({ v }: { v: V }) {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden pb-5">
       <div className="scroll-visible min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-1.5">
       <div className="flex flex-col gap-2">
-        {v.regCanBack ? <IconBtn d={P.back} label="Back" onClick={v.regBack} className="-mt-3 mb-0.5 -ml-3 text-ink" /> : <span className="h-[32px]" />}
+        {v.regCanBack ? <IconBtn d={P.back} label={v.t.xBack} onClick={v.regBack} className="-mt-3 mb-0.5 -ml-3 text-ink" /> : <span className="h-[32px]" />}
         <div className="text-[13px] font-semibold text-action">{v.regStepLabel}</div>
         <div className="font-display text-[28px] font-bold leading-[1.18] tracking-[-0.015em]">{v.regTitle}</div>
         <div className={SUB}>{v.regSub}</div>
