@@ -13,5 +13,6 @@ export type BudgetScreenModel = Pick<AppViewModel,
   "budgetEditRule" |
   "budgetCategories" |
   "budgetTxRows" |
-  "budgetTxEmpty"
+  "budgetTxEmpty" |
+  "t"
 >;

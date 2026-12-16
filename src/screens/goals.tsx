@@ -8,25 +8,25 @@ export function Goals({ v }: { v: V }) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <TopBar onBack={v.goalsBack} title={v.t.goals}>
-        <IconBtn d={P.plus} label="New goal" onClick={v.toGoalNew} className="text-action" />
+        <IconBtn d={P.plus} label={v.t.newGoal} onClick={v.toGoalNew} className="text-action" />
       </TopBar>
       <div className="flex flex-1 flex-col gap-3 overflow-auto px-5 pb-8">
         <div className={cx(CARD, "flex flex-col gap-3 px-5 py-5")}>
           <div className="flex items-baseline justify-between gap-3">
-            <span className={LABEL}>Savings baseline</span>
+            <span className={LABEL}>{v.t.xSavingsBaseline}</span>
             <span className="flex-none text-[13px] font-bold" style={{ color: v.floorStateFg }}>{v.floorState}</span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="font-display text-[32px] font-extrabold leading-none tracking-[-0.025em]">{v.savingsPotLabel}</span>
-            <span className="text-[13px] text-ink-3">of {v.savingsGoalLabel}</span>
+            <span className="text-[13px] text-ink-3">{v.t.ofLabel} {v.savingsGoalLabel}</span>
           </div>
           <Bar width={v.floorWidth} color={v.floorBar} className="h-[10px] rounded-[5px]" />
           <div className="truncate text-[13px] text-ink-3">{v.savingsFrom}</div>
           <div className="mt-0.5 h-px bg-line" />
-          <span className={LABEL}>How the surplus is shared</span>
+          <span className={LABEL}>{v.t.surplusShared}</span>
           <Seg items={v.splitModes} itemClass="flex-1 rounded-[8px] p-2 text-center text-[13px]" />
           <div className="flex items-center gap-2 pt-0.5">
-            <span className="flex-1 text-[13px] text-ink-3">Move the baseline</span>
+            <span className="flex-1 text-[13px] text-ink-3">{v.t.moveBaseline}</span>
             <Stepper onClick={v.savingsDown} small>−</Stepper>
             <Stepper onClick={v.savingsUp} small>+</Stepper>
           </div>
@@ -70,17 +70,17 @@ export function Goals({ v }: { v: V }) {
               <span className="flex-none whitespace-nowrap text-right">{g.need}</span>
             </div>
             <div className="flex items-center gap-2 pt-0.5">
-              <button onClick={g.up} aria-label="Move up" className={SQUARE} style={{ color: g.upFg }}><Icon d={P.arrowUp} size={19} /></button>
-              <button onClick={g.down} aria-label="Move down" className={SQUARE} style={{ color: g.downFg }}><Icon d={P.arrowDown} size={19} /></button>
-              <button onClick={g.remove} aria-label="Delete goal" className={cx(SQUARE, "ml-auto text-action")}><Icon d={P.trash} size={19} /></button>
+              <button onClick={g.up} aria-label={v.t.moveUp} className={SQUARE} style={{ color: g.upFg }}><Icon d={P.arrowUp} size={19} /></button>
+              <button onClick={g.down} aria-label={v.t.moveDown} className={SQUARE} style={{ color: g.downFg }}><Icon d={P.arrowDown} size={19} /></button>
+              <button onClick={g.remove} aria-label={v.t.deleteGoal} className={cx(SQUARE, "ml-auto text-action")}><Icon d={P.trash} size={19} /></button>
             </div>
           </div>
         ))}
 
         {v.noGoals && (
           <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-bar-dim px-6 py-6">
-            <span className="font-display text-[20px] font-bold leading-[1.3]">No goals yet</span>
-            <Btn onClick={v.toGoalNew}>Create your first goal</Btn>
+            <span className="font-display text-[20px] font-bold leading-[1.3]">{v.t.noGoals}</span>
+            <Btn onClick={v.toGoalNew}>{v.t.firstGoal}</Btn>
           </div>
         )}
       </div>
@@ -91,21 +91,21 @@ export function Goals({ v }: { v: V }) {
 export function GoalNew({ v }: { v: V }) {
   return (
     <form className="flex min-h-0 flex-1 flex-col overflow-hidden" onSubmit={e => { e.preventDefault(); v.goalCreate(); }}>
-      <TopBar onBack={v.goalCancel} icon={P.close} label="Cancel goal" title={v.t.newGoal} />
+      <TopBar onBack={v.goalCancel} icon={P.close} label={v.t.cancelGoal} title={v.t.newGoal} />
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-auto px-5 pt-3 pb-6">
         <label className="field">Goal name
           <input value={v.goalDraftName} onChange={v.goalNameType} maxLength={60} autoComplete="off" enterKeyHint="next" required />
         </label>
         <label className="flex flex-col gap-2 rounded-[20px] bg-surface-2 p-5">
-          <span className="text-[14px] text-ink-2">Target amount</span>
-          <span className="flex min-w-0 items-baseline gap-2"><span className="font-display text-[22px] text-ink-3">Rs</span><input aria-label="Target amount" inputMode="decimal" autoComplete="off" value={v.goalAmount} onChange={v.goalAmountType} className="min-w-0 w-full bg-transparent font-display text-[44px] font-bold tabular-nums outline-none" /></span>
+          <span className="text-[14px] text-ink-2">{v.t.targetAmount}</span>
+          <span className="flex min-w-0 items-baseline gap-2"><span className="font-display text-[22px] text-ink-3">Rs</span><input aria-label={v.t.targetAmount} inputMode="decimal" autoComplete="off" value={v.goalAmount} onChange={v.goalAmountType} className="min-w-0 w-full bg-transparent font-display text-[44px] font-bold tabular-nums outline-none" /></span>
         </label>
         <p className="text-[14px] text-ink-2">{v.goalNeedLine}</p>
-        <div className="flex flex-col gap-3"><span className="text-[14px] font-semibold text-ink-2">Funding priority</span><Chips items={v.goalPosChips} className="px-0" /></div>
+        <div className="flex flex-col gap-3"><span className="text-[14px] font-semibold text-ink-2">{v.t.fundingPriority}</span><Chips items={v.goalPosChips} className="px-0" /></div>
         {v.goalError && <p role="alert" className="text-[14px] text-action">{v.goalError}</p>}
       </div>
       <div className="flex-none border-t border-line bg-canvas px-5 py-4">
-        <button type="submit" disabled={!v.goalReady} className="press flex min-h-[52px] w-full items-center justify-center rounded-2xl bg-action px-4 py-3 text-center text-[16px] font-semibold text-on-action">Create goal</button>
+        <button type="submit" disabled={!v.goalReady} className="press flex min-h-[52px] w-full items-center justify-center rounded-2xl bg-action px-4 py-3 text-center text-[16px] font-semibold text-on-action">{v.t.createGoal}</button>
       </div>
     </form>
   );

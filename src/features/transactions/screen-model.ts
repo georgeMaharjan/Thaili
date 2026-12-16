@@ -2,7 +2,7 @@ import type { AppViewModel } from "../view-model";
 
 /** Only the values and actions consumed by this feature’s screens. */
 export type TransactionsScreenModel = Pick<AppViewModel,
-  "askDelete" |
+  "confirmDelete" |
   "calApply" |
   "calCells" |
   "calClose" |

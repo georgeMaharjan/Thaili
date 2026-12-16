@@ -53,7 +53,7 @@ export function NumericField({ value, onChange, label, hint, kind, maxDigits, pr
       </div>
       <div className="flex items-start justify-between gap-3">
         <span id={id + "-hint"} role={error ? "alert" : undefined} className={cx("text-[12px] leading-[1.5]", error ? "text-action" : "text-ink-2")}>{error || hint}</span>
-        {onNext && <button type="button" onClick={onNext} className="flex min-h-[36px] flex-none items-center gap-1 text-[13px] font-semibold text-action">{nextLabel}<Icon d={P.next} size={15} /></button>}
+        {onNext && <button type="button" onClick={onNext} className="flex min-h-[48px] flex-none items-center gap-1 text-[13px] font-semibold text-action">{nextLabel}<Icon d={P.next} size={15} /></button>}
       </div>
     </div>
   );

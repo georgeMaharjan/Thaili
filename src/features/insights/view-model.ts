@@ -183,7 +183,7 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
         paceSentence: !budget ? (np ? "यो गतिमा महिनाभरि " + rs(pace.projected) + " खर्च हुन्छ।" : "At this pace you'll spend " + rs(pace.projected) + " this month.")
           : np ? "यो गतिमा महिनाको अन्त्यसम्म " + rs(pace.projected) + " खर्च हुन्छ, बजेटभन्दा " + rs(Math.abs(budget - pace.projected)) + (over ? " बढी।" : " कम।")
             : "At this pace you'll spend " + rs(pace.projected) + " by month end, " + rs(Math.abs(budget - pace.projected)) + (over ? " over" : " under") + " budget.",
-        paceLegend: [{ label: np ? "खर्च" : "Spent", color: "var(--action)" }, { label: np ? "समान गति" : "Even pace", color: "var(--barDim)" }],
+        paceLegend: [{ label: np ? "खर्च" : "Spent", color: "var(--navy)" }, { label: np ? "समान गति" : "Even pace", color: "var(--barDim)" }],
         paceSummary: "Spent " + rs(pace.total) + " of " + rs(budget) + " by day " + DAY_OF_MONTH + "; projected " + rs(pace.projected),
       };
     })(),
@@ -241,7 +241,7 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
           income: (f.income / flowTop * 100) + "%", spend: (f.spend / flowTop * 100) + "%" })),
         flowRate: rate == null ? "" : rate >= 0 ? (np ? "बचत " + rate + "%" : "Saved " + rate + "%") : (np ? "खर्च बढी" : "Overspent"),
         flowRateFg: rate != null && rate < 0 ? "var(--warnInk)" : "var(--pos)",
-        flowLegend: [{ label: np ? "आम्दानी" : "Income", color: "var(--pos)" }, { label: np ? "खर्च" : "Expenses", color: "var(--navy)" }],
+        flowLegend: [{ label: np ? "आम्दानी" : "Income", color: "var(--pos)", hatch: false }, { label: np ? "खर्च" : "Expenses", color: "var(--navy)", hatch: true }],
         flowCaption: np ? "पछिल्ला ६ महिना · यो महिनाको बचत दर" : "Last 6 months · savings rate is for " + MONTH_EN,
         flowSummary: flow.map(f => monthName(f.key) + ": in " + rs(f.income) + ", out " + rs(f.spend)).join("; "),
         trendTitle: s.insTrend === "flow" ? (np ? "आम्दानी र खर्च" : "Income vs expenses") : (np ? "समयअनुसार खर्च" : "Spending over time"),

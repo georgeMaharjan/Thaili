@@ -7,18 +7,18 @@
   --brand: #C93538; --action: #C93538; --onAction: #FFFFFF;
   --navy: #2B3A4A; --pos: #1E7A5E; --warn: #B4721F;
   --tintR: #FBEAE6; --tintG: #E6F1EB; --tintN: #ECEFF3; --tintW: #FAF0DC; --warnInk: #8A5710;
-  --barTrack: #EFE6D4; --barDim: #D8CDB8; --shadow: 0 1px 2px rgba(64,48,24,.05), 0 8px 24px rgba(64,48,24,.06);
+  --barTrack: #EFE6D4; --barDim: #A89C86; --lineStrong: #8F8472; --shadow: 0 1px 2px rgba(64,48,24,.05), 0 8px 24px rgba(64,48,24,.06);
   --toastBg: #221E19; --toastFg: #FDF8EC; --toastAccent: #FF9A80; --bezel: #2B3A4A;
   --out: #6B6358; --tintO: #EFE6D4; --uncat: #7B55B5; --tintU: #EFE8F8;
   --hero: #2B3A4A; --onHero: #FFFFFF;
 }
 [data-theme="dark"] {
   --canvas: #1C2330; --surface: #242C3A; --surface2: #2C3545; --line: #364152;
-  --ink: #E6E0D5; --ink2: #B6BDC7; --ink3: #B8BEC7;
+  --ink: #E6E0D5; --ink2: #B6BDC7; --ink3: #9AA2AD;
   --brand: #C93538; --action: #EE9393; --onAction: #1C2330;
-  --navy: #AABBCD; --pos: #A9C2E6; --warn: #D6A862;
+  --navy: #AABBCD; --pos: #7CC4A2; --warn: #D6A862;
   --tintR: #3A2C33; --tintG: #29374B; --tintN: #283241; --tintW: #373127; --warnInk: #D6A862;
-  --barTrack: #2F3949; --barDim: #465266; --shadow: 0 1px 2px rgba(8,12,20,.25), 0 8px 24px rgba(8,12,20,.22);
+  --barTrack: #2F3949; --barDim: #6E7B90; --lineStrong: #6E7B90; --shadow: 0 1px 2px rgba(8,12,20,.25), 0 8px 24px rgba(8,12,20,.22);
   --toastBg: #E6E0D5; --toastFg: #1C2330; --toastAccent: #B5403F; --bezel: #10141B;
   --out: #A9A296; --tintO: #2F3949; --uncat: #B89BE6; --tintU: #2E2A40;
   --hero: #2F3D52; --onHero: #F3EEE4;
@@ -92,13 +92,11 @@ img { -webkit-user-drag: none; }
 [data-theme="dark"] .balance-card { box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 28px rgba(0,0,0,.35); border: 1px solid var(--line); }
 .balance-card .text-ink-3, .balance-card .text-ink-2 { color: color-mix(in srgb, var(--onHero) 78%, transparent); }
 .field { display: flex; min-width: 0; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink2); }
-.field input, .field select, .field textarea, .picker-field { width: 100%; min-width: 0; min-height: 52px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 12px 14px; font: inherit; font-size: 16px; }
+.field input, .field select, .field textarea, .picker-field { width: 100%; min-width: 0; min-height: 52px; border: 1px solid var(--lineStrong); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 12px 14px; font: inherit; font-size: 16px; }
 .field input::placeholder, .field textarea::placeholder { color: var(--ink3); }
-/* Focus rings are for keyboards. On touch, a tapped control shows no ring or border. */
+/* Focus rings are for keyboards: :focus-visible stays hidden on touch, so no pointer media query. */
 input:focus, textarea:focus, select:focus, button:focus, summary:focus { outline: none; }
-@media (hover: hover) and (pointer: fine) {
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
-}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
 button:disabled { opacity: .45; cursor: default; }
 input, textarea, select { scroll-margin-block: 24px; }
 .native-segment { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--surface2); }
@@ -115,3 +113,10 @@ input, textarea, select { scroll-margin-block: 24px; }
 .picker-field { padding-block: 0; display: flex; align-items: center; }
 .picker-field > button { min-height: 50px; }
 @media (prefers-reduced-motion: reduce) { .sheet-panel, .sheet-scrim { animation: none; } }
+
+/* Devanagari matras and conjuncts need a size step more than Latin at the same px.
+   ponytail: bumps only the two smallest sizes; move type to rem if more need it. */
+:lang(ne) .text-\[12px\] { font-size: 13px; }
+:lang(ne) .text-\[13px\] { font-size: 14px; }
+/* Expenses bars carry stripes so they differ from Income by more than colour. */
+.bar-hatch { background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--surface) 3px 4.5px); }

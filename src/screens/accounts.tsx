@@ -42,7 +42,7 @@ export function Accounts({ v }: { v: V }) {
             </div>
             <span className="flex-none text-[13px] font-semibold text-action">{v.transactionNotificationsStatus}</span>
           </button>
-          <IconBtn d={P.close} label="Dismiss" onClick={v.dismissNotifCard} size={18} className="mr-1 text-ink-3" />
+          <IconBtn d={P.close} label={v.t.xDismiss} onClick={v.dismissNotifCard} size={18} className="mr-1 text-ink-3" />
         </div>}
 
         {v.acctGroups.map((grp) => (
@@ -87,7 +87,7 @@ export function SourceDetail({ v }: { v: V }) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <TopBar onBack={v.sourceBack}>
-        <IconBtn d={P.edit} label="Edit account" onClick={v.srcEdit} />
+        <IconBtn d={P.edit} label={v.t.editAccount} onClick={v.srcEdit} />
       </TopBar>
       <div className="flex flex-1 flex-col gap-3 overflow-auto px-5 pb-8">
         <div className="flex flex-col gap-1 pt-1.5 pb-3">
@@ -107,11 +107,11 @@ export function SourceDetail({ v }: { v: V }) {
           </div>
         </div>
         <div className={cx(CARD, "flex flex-col gap-3 px-5 py-4")}>
-          <span className={LABEL}>Purpose</span>
+          <span className={LABEL}>{v.t.purpose}</span>
           <Seg items={v.roleChips} itemClass="flex-1 rounded-[8px] p-2 text-center text-[13px]" />
         </div>
         <div className="flex min-w-0 items-center rounded-full border border-line pr-3">
-          <IconBtn d={P.calendar} label="Choose custom dates" onClick={v.calShow} size={17} />
+          <IconBtn d={P.calendar} label={v.t.xCustomDates} onClick={v.calShow} size={17} />
           <Picker value={v.txRange} onChange={v.txRangeSet} options={v.dateChips.map((c, i: number) => ({ value: ["today", "week", "month", "custom"][i], label: c.label }))} className="min-h-[44px] text-[14px]" />
         </div>
         <div>
@@ -133,7 +133,7 @@ export function SrcNew({ v }: { v: V }) {
   const seg = "flex-1 rounded-[10px] px-1 py-3 text-center text-[13px]";
   return (
     <div className="flex flex-1 flex-col overflow-hidden pt-2 pb-6">
-      <TopBar onBack={v.srcNewCancel} icon={P.close} label="Cancel" title={v.srcNewTitle} />
+      <TopBar onBack={v.srcNewCancel} icon={P.close} label={v.t.xCancel} title={v.srcNewTitle} />
       <div className="flex flex-1 flex-col overflow-auto">
         <div className="flex flex-col gap-3 px-5 pt-3">
           <p className="font-display text-[20px] font-bold leading-[1.3]">{v.newSrcName}</p>
@@ -149,7 +149,7 @@ export function SrcNew({ v }: { v: V }) {
           <p className="text-pretty text-[12px] leading-[1.5] text-ink-3">{v.newSrcOpeningNote}</p>
         </div>
         {!v.simplifiedBalanceEdit && <>
-          <div className={cx(heading, "pt-4")}>What kind</div>
+          <div className={cx(heading, "pt-4")}>{v.t.whatKind}</div>
           <div className="px-5 pt-2"><Seg items={v.newSrcKinds} itemClass={seg} /></div>
           <div className={cx(heading, "pt-4")}>{v.newSrcPickLabel}</div>
           {v.newSrcUsesPicker ? (
@@ -159,14 +159,14 @@ export function SrcNew({ v }: { v: V }) {
             </div>
           ) : <Chips items={v.newSrcNameChips} />}
         </>}
-        <div className={cx(heading, "pt-4")}>Color</div>
+        <div className={cx(heading, "pt-4")}>{v.t.xColor}</div>
         <div className="flex gap-3 px-5 pt-2">
-          {v.newSrcColors.map(({ color, selected, tap }) => <button key={color} type="button" onClick={tap} aria-label={"Choose color " + color} aria-pressed={selected}
+          {v.newSrcColors.map(({ color, selected, tap }) => <button key={color} type="button" onClick={tap} aria-label={v.t.chooseColor(color)} aria-pressed={selected}
             className="flex size-[36px] items-center justify-center rounded-full" style={{ background: color }}>
             {selected && <Icon d="M5 12.5 9.5 17 19 7.5" size={18} className="text-white" sw={2.5} />}
           </button>)}
         </div>
-        <div className={cx(heading, "pt-4")}>What is it for</div>
+        <div className={cx(heading, "pt-4")}>{v.t.whatFor}</div>
         <div className="px-5 pt-2"><Seg items={v.newSrcRoles} itemClass={seg} /></div>
         <div className="text-pretty px-5 pt-3 pb-2 text-[13px] leading-[1.6] text-ink-2">{v.newSrcFeedNote}</div>
         {v.isEditSrc && (
