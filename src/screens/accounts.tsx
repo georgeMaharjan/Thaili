@@ -138,7 +138,7 @@ export function SrcNew({ v }: { v: V }) {
         <div className="flex flex-col gap-3 px-5 pt-3">
           <p className="font-display text-[20px] font-bold leading-[1.3]">{v.newSrcName}</p>
           <p className="text-[13px] leading-[1.5] text-ink-2">{v.numericEditHint}</p>
-          {!v.simplifiedBalanceEdit && v.srcNeedsAcct && <NumericField value={v.newSrcAccountInput} onChange={v.changeSourceAccount}
+          {v.srcNeedsAcct && <NumericField value={v.newSrcAccountInput} onChange={v.changeSourceAccount}
             label={v.acctFieldLabel} hint={v.accountInputHint} kind="digits" maxDigits={4} prefix="••"
             autoFocus={v.newSrcInitialField === "acct"} onFocus={v.pickAcctField} onNext={focusAmount} nextLabel={v.accountNextLabel}
             editingLabel={v.numericEditingLabel} clearLabel={v.clearAccountLabel} errors={v.accountInputErrors} />}
