@@ -36,7 +36,11 @@ export function homeViewModel(app: Pick<AppController, "go" | "back" | "transact
       rows: group.rows.map(account => ({ ...account, tap: () => app.go("source-detail", { srcKey: account.key, srcFrom: "home" }) }))
     })),
     manageHomeAccounts: () => app.go("accounts"),
-    toggleHomeAccounts: () => app.patch({ homeAccountsOpen: !s.homeAccountsOpen }),
+    toggleHomeAccounts: () => { try { localStorage.setItem("thaili-home-accounts", s.homeAccountsOpen ? "closed" : "open"); } catch { /* private mode: lasts this session */ } app.patch({ homeAccountsOpen: !s.homeAccountsOpen }); },
+    showPermsCard: !s.perms[0] || !s.perms[1],
+    permsCardTitle: np ? "स्वचालित कारोबार बन्द छ" : "Auto-capture is off",
+    permsCardSub: np ? "कारोबार आफैं दर्ता गर्न अनुमति दिनुहोस्" : "Allow permissions so transactions are added for you",
+    toPermissions: () => app.go("capture-setup"),
     floorPending: floorShort > 0,
     floorLine: np ? "बचत आधार " + rs(s.savingsGoal) + " पुगेपछि लक्ष्य भरिन थाल्छन् · " + rs(floorShort) + " बाँकी"
       : "Goals start filling once savings clear the " + rs(s.savingsGoal) + " baseline · " + rs(floorShort) + " to go",

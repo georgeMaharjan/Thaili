@@ -150,6 +150,19 @@ let detailModel = app.renderVals();
 assert.equal(detailModel.homeAccountsOpen, true);
 detailModel.toggleHomeAccounts(); assert.equal(app.renderVals().homeAccountsOpen, false);
 app.renderVals().toggleHomeAccounts(); assert.equal(app.renderVals().homeAccountsOpen, true);
+// The collapsed accounts list survives a relaunch.
+const stored = new Map<string, string>();
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => stored.get(k) ?? null, setItem: (k: string, v: string) => stored.set(k, v) } });
+app.renderVals().toggleHomeAccounts(); assert.equal(initialState().homeAccountsOpen, false);
+app.renderVals().toggleHomeAccounts(); assert.equal(initialState().homeAccountsOpen, true);
+// Missing capture permissions show a Home card that opens a list of only what is still off.
+const homeFrom = app.state.screen, homePerms = app.state.perms; app.go("home");
+app.patch({ perms: [false, true] }); assert.equal(app.renderVals().showPermsCard, true);
+app.renderVals().toPermissions(); assert.equal(app.state.screen, "capture-setup");
+assert.deepEqual(app.renderVals().missingPermissionRows.map(r => r.key), ["sms"]);
+assert.ok(renderToStaticMarkup(createElement(Screens, { v: app.renderVals() })).includes("Bank SMS access"));
+app.patch({ perms: [true, true] }); assert.equal(app.renderVals().missingPermissionRows.length, 0); assert.equal(app.renderVals().showPermsCard, false);
+app.renderVals().captureSetupBack(); assert.equal(app.state.screen, "home"); app.patch({ perms: homePerms }); app.go(homeFrom);
 app.openDetail(linked[0].id, "txns");
 detailModel = app.renderVals();
 assert.ok(detailModel.detailFields.some(f => f.label === "Linked transfer"));

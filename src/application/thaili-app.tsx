@@ -19,7 +19,7 @@ export class ThailiApp extends AppController {
       this.shownScreen = scr;
     }
     return (
-      <div ref={el => { this.root = el; }} data-theme={this.state.theme} style={{ "--sp": DENSITY[this.state.density] } as React.CSSProperties} onClickCapture={e => { if (e.target instanceof Element && e.target.closest(".press, .press-bg, button")) hapticTap(); }}
+      <div ref={el => { this.root = el; }} lang={this.state.lang === "NP" ? "ne" : "en"} data-theme={this.state.theme} style={{ "--sp": DENSITY[this.state.density] } as React.CSSProperties} onClickCapture={e => { if (e.target instanceof Element && e.target.closest(".press, .press-bg, button")) hapticTap(); }}
         className="relative mx-auto flex h-dvh max-w-[430px] flex-col overflow-hidden bg-canvas text-ink pt-[var(--safe-area-inset-top,env(safe-area-inset-top))] pb-[var(--safe-area-inset-bottom,env(safe-area-inset-bottom))]">
         {v && this.state.storageStatus.kind === "error" && !this.state.locked && <div role="alert" className="flex-none bg-tint-r px-5 py-2 text-[13px] text-action">Unable to save on this phone. Check available storage and reopen Thaili.</div>}
         {!v ? <Splash /> : this.state.locked ? (

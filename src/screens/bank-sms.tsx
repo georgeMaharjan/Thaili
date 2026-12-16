@@ -17,7 +17,7 @@ export function BankSms({ v }: { v: V }) {
       <Section title={v.smsBanksTitle} action={<span className="rounded-full bg-surface-2 px-3 py-1 text-[12px] font-semibold tabular-nums text-ink-2">{v.smsBankCount}</span>}>
         <p className="mb-4 mt-1 text-[13px] leading-[1.5] text-ink-3">{v.smsAccessIntro}</p>
         <button type="button" onClick={v.refreshSmsSenders} disabled={v.smsSenderRefreshing || !v.smsSenderCanScan} aria-disabled={v.smsSenderRefreshing || !v.smsSenderCanScan}
-          className="press mb-3 flex min-h-[40px] items-center gap-2 text-[13px] font-semibold text-action disabled:opacity-50">
+          className="press mb-3 flex min-h-[48px] items-center gap-2 text-[13px] font-semibold text-action disabled:opacity-50">
           <Icon d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.5-2L20 12M4 12l2.9 5a7 7 0 0 0 11.5-2" size={16} />
           {v.smsSenderRefreshing ? v.smsSenderScanLabel : v.smsSenderRefreshLabel}
         </button>

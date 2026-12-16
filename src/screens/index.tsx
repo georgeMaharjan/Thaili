@@ -8,7 +8,7 @@ import { GoalNew,Goals } from "./goals";
 import { Add,Home,Stack } from "./home";
 import { Baseline,Flow,Insights,Leaks } from "./insights";
 import { Cats,Detect,Permission,Register,Scan,Source,Welcome } from "./onboarding";
-import { Privacy,Profile,Settings } from "./settings";
+import { CaptureSetup,Privacy,Profile,Settings } from "./settings";
 import { BankSms } from "./bank-sms";
 import { Budget } from "./budget";
 import { Debts } from "./debts";
@@ -17,7 +17,7 @@ import { Detail,Rules,Txns } from "./transactions";
 const SCREENS: Record<ScreenName, ComponentType<{ v: V }>> = {
   welcome: Welcome, register: Register, permission: Permission, detect: Detect, source: Source, "src-new": SrcNew, scan: Scan, cats: Cats,
   home: Home, budget: Budget, txns: Txns, stack: Stack, detail: Detail, insights: Insights, debts: Debts, flow: Flow, leaks: Leaks, baseline: Baseline, add: Add, rules: Rules,
-  accounts: Accounts, "source-detail": SourceDetail, goals: Goals, "goal-new": GoalNew, settings: Settings, "bank-sms": BankSms, profile: Profile, privacy: Privacy,
+  accounts: Accounts, "source-detail": SourceDetail, goals: Goals, "goal-new": GoalNew, settings: Settings, "bank-sms": BankSms, "capture-setup": CaptureSetup, profile: Profile, privacy: Privacy,
 };
 
 export default function Screens({ v }: { v: V }) {
@@ -25,9 +25,8 @@ export default function Screens({ v }: { v: V }) {
   return (<>
     <Screen v={v} />
     {v.showTabs && <TabBar v={v} />}
-    {v.discardAdd && <Sheet title="Discard this entry?" onClose={v.keepAdd}><p className="text-[14px] text-ink-2">Your unfinished transaction has not been saved.</p><Btn onClick={v.keepAdd}>Keep editing</Btn><Btn kind="secondary" onClick={v.discardEntry}>Discard entry</Btn></Sheet>}
-    {v.discardGoal && <Sheet title="Discard this goal?" onClose={v.keepGoal}><p className="text-[14px] text-ink-2">Your goal has not been saved.</p><Btn onClick={v.keepGoal}>Keep editing</Btn><Btn kind="secondary" onClick={v.discardGoalEntry}>Discard goal</Btn></Sheet>}
-    {v.deleting && <DeleteSheet v={v} />}
+    {v.discardAdd && <Sheet title={v.t.discardTxTitle} onClose={v.keepAdd}><p className="text-[14px] text-ink-2">{v.t.discardTxBody}</p><Btn onClick={v.keepAdd}>{v.t.keepEditing}</Btn><Btn kind="secondary" onClick={v.discardEntry}>{v.t.discardTx}</Btn></Sheet>}
+    {v.discardGoal && <Sheet title={v.t.discardGoalTitle} onClose={v.keepGoal}><p className="text-[14px] text-ink-2">{v.t.discardGoalBody}</p><Btn onClick={v.keepGoal}>{v.t.keepEditing}</Btn><Btn kind="secondary" onClick={v.discardGoalEntry}>{v.t.discardGoalBtn}</Btn></Sheet>}
     {v.whatsNew && <Sheet title={v.whatsNew.title} onClose={v.closeWhatsNew}>
       <div className="flex flex-col gap-2 text-[14px] leading-[1.55] text-ink-2">
         {v.whatsNew.lines.map((l, i) => /^#+\s/.test(l)
@@ -47,7 +46,7 @@ export default function Screens({ v }: { v: V }) {
     {v.hasToast && (
       <div className="pointer-events-none absolute inset-x-[16px] flex items-center justify-between gap-2 rounded-[16px] bg-toast-bg py-2 pr-2 pl-4 text-toast-fg shadow-[0_10px_26px_rgba(0,0,0,.28)]" style={{ bottom: v.toastBottom }}>
         <span role="status" aria-atomic="true" className="min-w-0 flex-1 text-[13px] leading-[1.45] break-words">{v.toast}</span>
-        {v.canUndo && <button type="button" onClick={v.undo} className="pointer-events-auto min-h-[44px] min-w-[44px] flex-none px-2 text-[13px] font-bold text-toast-accent">Undo</button>}
+        {v.canUndo && <button type="button" onClick={v.undo} className="pointer-events-auto min-h-[44px] min-w-[44px] flex-none px-2 text-[13px] font-bold text-toast-accent">{v.t.undo}</button>}
         <button type="button" onClick={v.dismissToast} aria-label={v.dismissToastLabel}
           className="pointer-events-auto flex size-[44px] flex-none items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2">
           <Icon d={P.close} size={18} />
@@ -80,7 +79,7 @@ function TabBar({ v }: { v: V }) {
   };
   return (
     <div className="relative flex-none">
-      <nav aria-label="Main navigation" className="flex h-[72px] items-center border-t border-line bg-surface px-2">
+      <nav aria-label={v.t.mainNav} className="flex h-[72px] items-center border-t border-line bg-surface px-2">
         {TABS.slice(0, 2).map(tab)}
         <div aria-hidden="true" className="w-[80px] flex-none" />
         {TABS.slice(2).map(tab)}
@@ -90,20 +89,5 @@ function TabBar({ v }: { v: V }) {
         <span>{v.addNewLabel}</span>
       </button>
     </div>
-  );
-}
-
-function DeleteSheet({ v }: { v: V }) {
-  return (
-    <Sheet title="Delete transaction?" onClose={v.cancelDelete}>
-
-      <span className="text-pretty text-[13px] leading-[1.6] text-ink-2">
-        This removes the entry from your pouch. You can undo immediately after deleting.
-      </span>
-      <div className="flex gap-3 pt-1">
-        <button onClick={v.cancelDelete} className="flex-1 rounded-xl border border-line bg-surface-2 p-4 text-center text-[14px] font-semibold text-ink-2">Cancel</button>
-        <Btn onClick={v.confirmDelete} className="flex-1">Delete entry</Btn>
-      </div>
-    </Sheet>
   );
 }
