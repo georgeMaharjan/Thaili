@@ -18,8 +18,8 @@ android {
         applicationId syntheticDeviceApp ? "com.george.thaili.devicetest" : "com.george.thaili"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 22
-        versionName "1.7.5"
+        versionCode 23
+        versionName "1.7.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "boolean", "PLAY_STORE", playStore ? "true" : "false"
         aaptOptions {
