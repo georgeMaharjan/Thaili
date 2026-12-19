@@ -22,7 +22,7 @@ export type AppState = {
   expenseGoalOpen: boolean; expenseGoalDraftMode: "amount" | "percent"; expenseGoalDraft: string;
   saveTarget: number; ess: Record<string, boolean>; stackIdx: number;
   detailId: string | null; from: Screen; srcFrom: Screen;
-  rawOpen: boolean; editing: boolean; range: "Daily" | "Weekly" | "Monthly";
+  rawOpen: boolean; editing: boolean; range: "Daily" | "Weekly" | "Monthly"; insRolling: boolean;
   insCatsAll: boolean; insTrend: "spend" | "flow"; insBreak: "category" | "account"; ruleEdit: RuleDraft | null;
   addEntry: string; addCat: string; addSrc: string; addDir: "debit" | "credit";
   addKind: AddKind; addParty: string; addDebtId: string | null; addTransferId: string | null;
@@ -67,7 +67,7 @@ export function initialState(): AppState {
     picked: ["food", "transport", "grocery", "bills", "shopping", "health"],
     saveTarget: 0, ess: {}, stackIdx: 0, detailId: null, from: "txns", srcFrom: "insights",
     rawOpen: false, editing: false,
-    range: "Monthly", insCatsAll: false, insTrend: "spend", insBreak: "category", ruleEdit: null, addEntry: "", addCat: "", addSrc: "", addDir: "debit", addKind: "Expense", addParty: "", addDebtId: null, addTransferId: null, addNote: "", addError: "", discardAdd: false,
+    range: "Monthly", insRolling: false, insCatsAll: false, insTrend: "spend", insBreak: "category", ruleEdit: null, addEntry: "", addCat: "", addSrc: "", addDir: "debit", addKind: "Expense", addParty: "", addDebtId: null, addTransferId: null, addNote: "", addError: "", discardAdd: false,
     srcKey: null, toast: null, undoState: null, appVersion: "", store: "github", update: null, whatsNew: null, updateBusy: false, homeAccountsOpen: (() => { try { return localStorage.getItem("thaili-home-accounts") !== "closed"; } catch { return true; } })(), perms: [false, false], // real device state; see refreshPerms()
     appLock: false, locked: false, unlockBusy: false, unlockError: null, notifMode: "On",
     detTails: {}, scanTx: [], scanResult: null, scanOrphans: 0, smsSince: null, notificationSince: null, captureStartAt: null,
