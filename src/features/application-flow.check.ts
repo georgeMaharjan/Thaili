@@ -155,6 +155,16 @@ const stored = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => stored.get(k) ?? null, setItem: (k: string, v: string) => stored.set(k, v) } });
 app.renderVals().toggleHomeAccounts(); assert.equal(initialState().homeAccountsOpen, false);
 app.renderVals().toggleHomeAccounts(); assert.equal(initialState().homeAccountsOpen, true);
+// Custom range: the second day ends the range whichever side of the first it falls on.
+{
+  const calKey = app.state.calKey; app.patch({ calOpen: true, calA: null, calB: null, calKey: calKey - 1 });
+  const day = (n: number) => app.renderVals().calCells.filter(c => c.label)[n - 1];
+  day(20).tap!(); day(5).tap!();
+  const [from, to] = [app.state.calA!, app.state.calB!];
+  assert.ok(from > to, "earlier day becomes From"); day(10).tap!(); day(25).tap!();
+  assert.notEqual(app.state.calB, null, "picking an earlier To keeps both ends"); assert.ok(app.state.calA! > app.state.calB!); assert.notEqual(app.state.calA, from);
+  app.patch({ calOpen: false, calA: null, calB: null, calKey });
+}
 // Missing capture permissions show a Home card that opens a list of only what is still off.
 const homeFrom = app.state.screen, homePerms = app.state.perms; app.go("home");
 app.patch({ perms: [false, true] }); assert.equal(app.renderVals().showPermsCard, true);

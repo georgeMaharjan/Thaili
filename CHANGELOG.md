@@ -4,6 +4,17 @@ All notable changes to Thaili. Newest first. Each section is also the GitHub rel
 
 ## [Unreleased]
 
+## [1.7.6] - 2026-12-19
+
+### New
+
+- Insights: Week and Month now have a second switch, This week / Last 7 days and This month / Last 30 days. Totals, comparisons, the spending chart and "Where it goes" all follow it, and tapping a category or account opens Transactions on exactly those days. Week now opens on This week, which starts on Sunday.
+
+### Fixes
+
+- Custom date range in Transactions: picking a To day earlier than From no longer replaces From. The two days are put in date order.
+- The search field in Transactions no longer shows a second border around the box and its icon when you tap it.
+
 ## [1.7.5] - 2026-12-16
 
 ### New

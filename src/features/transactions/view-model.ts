@@ -100,8 +100,7 @@ export function transactionsViewModel(app: Pick<AppController, "patch" | "back" 
           tap: () => {
             if (future) return;
             if (s.calA === null || s.calB !== null) app.patch({ calA: off, calB: null });
-            else if (off > s.calA) app.patch({ calA: off });
-            else app.patch({ calB: off });
+            else app.patch({ calA: Math.max(s.calA, off), calB: Math.min(s.calA, off) }); // second pick ends the range in either order
           }
         });
       }

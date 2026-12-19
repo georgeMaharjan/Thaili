@@ -6,11 +6,12 @@ import { balHero, balRs, fmt, fmtTyped, rs, signed, whole } from "../../lib/form
 import { captureNotifications } from "../../lib/notifications";
 import { debtRecords } from "../../lib/transactions";
 import type { ViewContext } from "../context";
-export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "back" | "flash">, context: Pick<ViewContext, "s" | "DAY_OF_MONTH" | "DAYS_IN_MONTH" | "MONTH_KEY" | "MONTH_NP" | "spendCatsEver" | "catPrev" | "MONTH_EN" | "bsDay" | "wdShort" | "income" | "spent" | "freeToSpend" | "T" | "np" | "inMonth" | "cats" | "chip" | "keypad" | "isEss" | "txCard" | "dayMeta" | "inWin" | "debitSum" | "leakCats" | "essOut" | "leakOut" | "periodOut" | "leakTx" | "leakCut" | "periodIn" | "prevTotal" | "net" | "prevLeak" | "pctDelta" | "leakShare" | "unfiled" | "optionalPatterns" | "deltaChip" | "vsSentence" | "perDiv" | "perName" | "fit" | "savingsSources" | "savingsPot" | "floorShort" | "surplus" | "essCats" | "essMonthly" | "baseFor" | "baseDraft" | "kept" | "openBaseline">) {
-  const { s, DAY_OF_MONTH, DAYS_IN_MONTH, MONTH_KEY, MONTH_NP, spendCatsEver, catPrev, MONTH_EN, bsDay, wdShort, income, spent, freeToSpend, T, np, inMonth, cats, chip, keypad, isEss, txCard, dayMeta, inWin, debitSum, leakCats, essOut, leakOut, periodOut, leakTx, leakCut, periodIn, prevTotal, net, prevLeak, pctDelta, leakShare, unfiled, optionalPatterns, deltaChip, vsSentence, perDiv, perName, fit, savingsSources, savingsPot, floorShort, surplus, essCats, essMonthly, baseFor, baseDraft, kept, openBaseline } = context;
+export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "back" | "flash">, context: Pick<ViewContext, "s" | "DAY_OF_MONTH" | "DAYS_IN_MONTH" | "MONTH_KEY" | "MONTH_NP" | "spendCatsEver" | "catPrev" | "MONTH_EN" | "bsDay" | "wdShort" | "income" | "spent" | "freeToSpend" | "T" | "np" | "inMonth" | "cats" | "chip" | "keypad" | "isEss" | "txCard" | "dayMeta" | "inWin" | "rolling" | "span" | "lastDays" | "winFrom" | "debitSum" | "leakCats" | "essOut" | "leakOut" | "periodOut" | "leakTx" | "leakCut" | "periodIn" | "prevTotal" | "net" | "prevLeak" | "pctDelta" | "leakShare" | "unfiled" | "optionalPatterns" | "deltaChip" | "vsSentence" | "perDiv" | "perName" | "fit" | "savingsSources" | "savingsPot" | "floorShort" | "surplus" | "essCats" | "essMonthly" | "baseFor" | "baseDraft" | "kept" | "openBaseline">) {
+  const { s, DAY_OF_MONTH, DAYS_IN_MONTH, MONTH_KEY, MONTH_NP, spendCatsEver, catPrev, MONTH_EN, bsDay, wdShort, income, spent, freeToSpend, T, np, inMonth, cats, chip, keypad, isEss, txCard, dayMeta, inWin, rolling, span, lastDays, winFrom, debitSum, leakCats, essOut, leakOut, periodOut, leakTx, leakCut, periodIn, prevTotal, net, prevLeak, pctDelta, leakShare, unfiled, optionalPatterns, deltaChip, vsSentence, perDiv, perName, fit, savingsSources, savingsPot, floorShort, surplus, essCats, essMonthly, baseFor, baseDraft, kept, openBaseline } = context;
   const tick = (v: number) => v >= 1000 && v < 10000 ? v / 1000 + "k" : kfmt(v);
-  const budgetDays = s.range === "Monthly" ? DAY_OF_MONTH : s.range === "Weekly" ? Math.min(DAY_OF_MONTH, 7) : 1;
-  const budgetForPeriod = freeToSpend * budgetDays / Math.max(DAY_OF_MONTH, 1);
+  // freeToSpend accrues over this month's days, so a window reaching into last month gets at most all of it.
+  const budgetForPeriod = freeToSpend * Math.min(perDiv, DAY_OF_MONTH) / Math.max(DAY_OF_MONTH, 1);
+  const seg = (label: string, on: boolean, tap: () => void) => ({ label, bg: on ? "var(--surface)" : "transparent", fg: on ? "var(--ink)" : "var(--ink3)", shadow: on ? "0 1px 2px rgba(0,0,0,.08)" : "none", tap });
   const budgetOverspent = Math.max(0, periodOut - budgetForPeriod);
   const budgetOver = budgetOverspent > 0;
   return {
@@ -47,6 +48,11 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
       label: { Daily: T.daily, Weekly: T.weeklyR, Monthly: T.monthly }[r], bg: s.range === r ? "var(--surface)" : "transparent", fg: s.range === r ? "var(--ink)" : "var(--ink3)", shadow: s.range === r ? "0 1px 2px rgba(0,0,0,.08)" : "none",
       tap: () => app.patch({ range: r })
     })),
+    // Calendar period or rolling days, for week and month only.
+    rangeModes: s.range === "Daily" ? [] : [
+      seg(s.range === "Weekly" ? (np ? "यो हप्ता" : "This week") : (np ? "यो महिना" : "This month"), !s.insRolling, () => app.patch({ insRolling: false })),
+      seg(np ? lastDays : "Last " + span + " days", s.insRolling, () => app.patch({ insRolling: true })),
+    ],
     rangeLabel: perName,
     keptHeadLabel: (np ? "खुद रकम · " : "Net flow · ") + perName,
     keptBig: signed(net) + whole(net),
@@ -158,7 +164,7 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
       const over = budget > 0 && pace.projected > budget;
       const month = np ? MONTH_NP : MONTH_EN;
       return {
-        paceShown: s.range === "Monthly",
+        paceShown: s.range === "Monthly" && !rolling,
         ...(() => {
           const bills = recurringBills(s.tx, MONTH_KEY);
           return {
@@ -189,8 +195,8 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
     })(),
     ...(() => {
       const win = s.tx.filter(inWin);
-      const txRange = { Daily: "today", Weekly: "week", Monthly: "month" }[s.range];
-      const toTxns = (patch: { txCategories?: string[]; txSources?: string[] }) => () => app.go("txns", { txCategories: [], txSources: [], txSpending: "all", txQuery: "", txRange, ...patch });
+      const range = winFrom === null ? { txRange: "month" } : winFrom === 0 ? { txRange: "today" } : { txRange: "custom", txFrom: winFrom, txTo: 0 };
+      const toTxns = (patch: { txCategories?: string[]; txSources?: string[] }) => () => app.go("txns", { txCategories: [], txSources: [], txSpending: "all", txQuery: "", ...range, ...patch });
       const groups = spendBy(win, t => s.insBreak === "category" ? t.cat : t.src);
       const spentSum = groups.reduce((a, g) => a + g.amount, 0), total = Math.max(spentSum, 1);
       const rows = groups.map(g => {
@@ -218,7 +224,8 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
     })(),
     ...(() => {
       const buckets = s.range === "Daily" ? Array.from({ length: 6 }, (_, i) => ({ label: String(i * 4).padStart(2, "0") + "h", amount: debitSum(t => t.off === 0 && Math.floor(new Date(t.at).getHours() / 4) === i) }))
-        : s.range === "Weekly" ? [6, 5, 4, 3, 2, 1, 0].map(off => ({ label: wdShort(off), amount: debitSum(t => t.off === off) }))
+        : s.range === "Weekly" ? Array.from({ length: perDiv }, (_, i) => perDiv - 1 - i).map(off => ({ label: wdShort(off), amount: debitSum(t => t.off === off) }))
+          : rolling ? Array.from({ length: 5 }, (_, i) => { const size = span / 5, hi = span - 1 - i * size, lo = hi - size + 1; return { label: bsDay(hi).split(" ")[0] + "–" + bsDay(lo).split(" ")[0], amount: debitSum(t => t.off >= lo && t.off <= hi) }; })
           : Array.from({ length: Math.ceil(DAY_OF_MONTH / 7) }, (_, i) => ({ label: (i * 7 + 1) + "–" + Math.min((i + 1) * 7, DAY_OF_MONTH), amount: debitSum(t => inMonth(t) && t.bs.d <= DAY_OF_MONTH && Math.floor((t.bs.d - 1) / 7) === i) }));
       const peak = Math.max(...buckets.map(b => b.amount));
       const top = niceTop(peak);
@@ -227,7 +234,6 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
       const flowTop = niceTop(Math.max(...flow.map(f => Math.max(f.income, f.spend))));
       const now = flow[flow.length - 1];
       const rate = now.income > 0 ? Math.round((now.income - now.spend) / now.income * 100) : null;
-      const seg = (label: string, on: boolean, tap: () => void) => ({ label, bg: on ? "var(--surface)" : "transparent", fg: on ? "var(--ink)" : "var(--ink3)", shadow: on ? "0 1px 2px rgba(0,0,0,.08)" : "none", tap });
       return {
         trendModes: [seg(np ? "खर्च" : "Spending", s.insTrend === "spend", () => app.patch({ insTrend: "spend" })),
           seg(np ? "आम्दानी र खर्च" : "Income vs expenses", s.insTrend === "flow", () => app.patch({ insTrend: "flow" }))],
@@ -245,7 +251,7 @@ export function insightsViewModel(app: Pick<AppController, "patch" | "go" | "bac
         flowCaption: np ? "पछिल्ला ६ महिना · यो महिनाको बचत दर" : "Last 6 months · savings rate is for " + MONTH_EN,
         flowSummary: flow.map(f => monthName(f.key) + ": in " + rs(f.income) + ", out " + rs(f.spend)).join("; "),
         trendTitle: s.insTrend === "flow" ? (np ? "आम्दानी र खर्च" : "Income vs expenses") : (np ? "समयअनुसार खर्च" : "Spending over time"),
-        trendCaption: s.range === "Monthly" ? MONTH_EN + " · day ranges, month to date" : s.range === "Weekly" ? "Daily spending · last seven days" : "Today · four-hour intervals",
+        trendCaption: s.range === "Monthly" ? (rolling ? "Last 30 days · six-day ranges" : MONTH_EN + " · day ranges, month to date") : s.range === "Weekly" ? (rolling ? "Daily spending · last seven days" : "Daily spending · this week") : "Today · four-hour intervals",
         trendSummary: buckets.map(b => b.label + ": " + rs(b.amount)).join(", ")
       };
     })(),
