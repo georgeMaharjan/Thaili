@@ -24,7 +24,11 @@ type Native = {
   tap(): Promise<void>;
   saveFile(o: { name: string; text: string }): Promise<{ saved: boolean }>;
   resetData(): Promise<void>;
+  distribution(): Promise<{ store: Distribution }>;
+  openStore(): Promise<void>;
 };
+/** Where this build was installed from: the Google Play build may only be updated by Play. */
+export type Distribution = "play" | "github";
 
 export type Sms = { id?: string; sender: string; body: string; at: number };
 export type MoneyNotification = { id?: string; pkg: string; body: string; at: number; receivedAt?: number };
@@ -69,6 +73,9 @@ export const readNotifications = (sinceMs: number) =>
   isDevice ? native.readNotifications({ sinceMs }).then((r) => r.notifications) : Promise.resolve([] as MoneyNotification[]);
 // Light haptic tick for taps; silent in a browser.
 export const hapticTap = () => { if (isDevice) native.tap().catch(() => {}); };
+export const distribution = (): Promise<Distribution> =>
+  isDevice ? native.distribution().then(r => r.store === "play" ? "play" : "github") : Promise.resolve("github");
+export const openStore = () => (isDevice ? native.openStore() : Promise.resolve());
 // Opens Android's "Save as" screen; false when the user backs out. No device, nothing to save to.
 export const saveFile = (name: string, text: string) =>
   isDevice ? native.saveFile({ name, text }).then((r) => r.saved) : Promise.resolve(false);
