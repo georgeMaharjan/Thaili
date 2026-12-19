@@ -7,7 +7,10 @@ import type { ReactNode } from "react";
 const NUM = "font-display tabular-nums";
 const ROW_TOP = "border-t border-line";
 const RANGE_ITEM = "flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-[8px] px-3 text-[14px]";
-const Ranges = ({ v }: { v: V }) => <Seg items={v.ranges} className="w-full flex-none rounded-xl" itemClass={RANGE_ITEM} />;
+const Ranges = ({ v }: { v: V }) => <div className="flex flex-col gap-2">
+  <Seg items={v.ranges} className="w-full flex-none rounded-xl" itemClass={RANGE_ITEM} />
+  {!!v.rangeModes.length && <Seg items={v.rangeModes} className="w-full flex-none rounded-xl" itemClass={RANGE_ITEM} />}
+</div>;
 const Dot = ({ color, hatch }: { color: string; hatch?: boolean }) => <span className={cx("size-[10px] flex-none rounded-full", hatch && "bar-hatch")} style={{ backgroundColor: color }} />;
 
 // A labelled number in a stat row.

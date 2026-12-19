@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { IncomingPouch as Pouch } from "./ledger-store.ts";
 import { encodeBackup } from "../lib/backup.ts";
+import { dated } from "../lib/bs.ts";
+import type { Transaction } from "../domain/models.ts";
 import { AppController } from "./controller.ts";
 import { initialState, type StatePatch } from "./state.ts";
 
@@ -150,4 +152,21 @@ test("restoring a backup on a fresh install brings everything back; it never ove
   assert.equal(bad.state.screen, "welcome");
   assert.equal(bad.state.toast, "The backup file is damaged or was changed");
   for (const app of [fresh, existing, bad]) clearTimeout(app._t);
+});
+
+test("insights week and month switch between calendar periods and rolling days", () => {
+  const app = controller({ range: "Weekly" });
+  const v = () => app.renderVals();
+  assert.deepEqual(v().rangeModes.map(m => m.label), ["This week", "Last 7 days"]);
+  assert.equal(v().spendingTrend.length, new Date().getDay() + 1, "this week runs from Sunday to today");
+  v().rangeModes[1].tap(); assert.equal(app.state.insRolling, true);
+  assert.equal(v().spendingTrend.length, 7);
+  app.patch({ range: "Monthly" });
+  assert.deepEqual(v().rangeModes.map(m => m.label), ["This month", "Last 30 days"]);
+  assert.equal(v().paceShown, false, "month-end pace only fits the calendar month");
+  assert.equal(v().spendingTrend.length, 5);
+  app.patch({ tx: [dated({ id: "pay", m: "Salary", amt: 90000, dir: "credit", primary: "Income", src: "cash", ch: "Manual", at: new Date().toISOString() } as Transaction)] });
+  const rollingLimit = v().budgetLimit; app.patch({ insRolling: false });
+  assert.notEqual(rollingLimit, "Rs 0"); assert.equal(rollingLimit, v().budgetLimit, "30 days never budget more than this month's free amount");
+  app.patch({ range: "Daily" }); assert.equal(v().rangeModes.length, 0);
 });

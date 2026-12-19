@@ -66,6 +66,7 @@ export type InsightsScreenModel = Pick<AppViewModel,
   "budgetRemaining" |
   "budgetOver" |
   "ranges" |
+  "rangeModes" |
   "rangeLabel" |
   "savAcctLine" |
   "savBaseLabel" |
