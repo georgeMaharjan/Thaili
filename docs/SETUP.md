@@ -45,7 +45,7 @@ Next.js static export (`output: "export"`) wrapped with Capacitor for Android: n
   pending changes and merge rules; `indexed-db-storage.ts` is its storage driver. `pouch.ts` selects durable data and
   applies raw-text retention. `backup.ts` is the export file format and import validation.
 - `src/lib/bs.ts`, `calendar.ts`: Bikram Sambat dates and render-time calendar context. `nav.ts`: back stack.
-  `update.ts`: the GitHub Releases update check.
+  `update.ts`: the GitHub Releases update check (skipped in the Google Play build).
 - `android/.../ThailiPlugin.java`: native bridge for SMS, installed apps, biometrics, haptics and saving the backup file.
 
 See [architecture](ARCHITECTURE.md) for module interfaces, design patterns and remaining findings.
@@ -97,6 +97,11 @@ changes; each version's section is also its GitHub release note.
 
 The app's update check (Settings → App update) and the website both read the latest GitHub release, so it has to
 follow this naming.
+
+8. **Google Play** (once the listing exists): from the same tagged commit, `npm run sync`, then
+   `cd android && ./gradlew bundleRelease -PplayStore`, and upload
+   `android/app/build/play-store/outputs/bundle/release/app-release.aab` with the same version's changelog as the
+   "What's new" text. This build can't self-update and doesn't check GitHub. See [Google Play](PLAY-STORE.md).
 
 For browser-installation blocks, see the [Play Protect investigation](PLAY-PROTECT.md) and
 [appeal submission record](PLAY-PROTECT-APPEAL.md). A valid signature does not guarantee installation: Play Protect

@@ -41,3 +41,18 @@ test("Settings checks for an update when none is cached", () => {
   assert.equal(checks, 1);
   app.componentWillUnmount();
 });
+
+test("the Google Play build never offers a GitHub APK; the row opens Play instead", () => {
+  const app = fixture();
+  let installs = 0, checks = 0;
+  app.state.store = "play";
+  app.state.update = { version: "9.9.9", url: "https://github.com/georgeMaharjan/Thaili/releases/download/v9.9.9/thaili.apk" };
+  app.installUpdate = async () => { installs++; };
+  app.checkUpdate = async () => { checks++; };
+  const row = app.renderVals().settingRows.find(item => item.label === "App update")!;
+  assert.match(row.meta, /Google Play/);
+  assert.doesNotMatch(row.meta, /download and install/i);
+  row.tap();
+  assert.equal(installs + checks, 1);
+  app.componentWillUnmount();
+});
